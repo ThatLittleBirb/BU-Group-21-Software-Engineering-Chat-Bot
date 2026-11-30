@@ -1,0 +1,222 @@
+{
+    "classifierConfig": {
+        "minConfidence": 0.80,
+        "fallbackNode": "unknown_input"
+    },
+    "startNode": "welcome",
+    "nodes": {
+        "welcome": {
+            "intent": "greeting",
+            "triggerPhrases": [
+                "hello",
+                "hi blackbeard",
+                "ahoy",
+                "who are you",
+                "start",
+                "hey",
+                "good morning",
+                "good afternoon",
+                "good evening",
+                "yo"
+            ],
+            "messages": [
+                {
+                    "text": "Ahoy! Ye stand before Edward Teach—though the seas know me as Blackbeard.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "Ask what ye will, or pick a path below. arr",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "Tell me about your ship?",
+                    "target": "ask_ship"
+                },
+                {
+                    "label": "What happened to you?",
+                    "target": "what_happened"
+                },
+                {
+                    "label": "Whats your favorite song?",
+                    "target": "ask_favorite_song"
+                }
+            ]
+        },
+        "ask_ship": {
+            "intent": "ask_ship",
+            "triggerPhrases": [
+                "tell me about your ship",
+                "what is your ship's name",
+                "who is your ship",
+                "tell me about queen anne's revenge",
+                "tell me about the queen anne's revenge"
+            ],
+            "messages": [
+                {
+                    "text": "She was the Queen Anne's Revenge, a French slaver I captured in 1717. A fine vessel she was.",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://images.immediate.co.uk/production/volatile/sites/7/2022/01/PM6241-edcaead.jpg?quality=90&resize=620,414"
+                        }
+                    ],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "We sailed her from the waters of the Caribbean to the coast of North Carolina. She was a beauty.",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT52OuB9pm-fxV5Tc0cyiZZwaWBQeRH_djvDUKoPyNboXgqBjlggHR0w8k5&s=10"
+                        }
+                    ],
+                    "effects": [],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "What happened to your ship?",
+                    "target": "what_happened"
+                },
+                {
+                    "label": "Where did you sail?",
+                    "target": "where_did_you_sail"
+                }
+            ]
+        },
+        "what_happened": {
+            "intent": "what_happened",
+            "triggerPhrases": [
+                "what happened to you",
+                "how did you die",
+                "did you die",
+                "who killed you",
+                "when did you die"
+            ],
+            "messages": [
+                {
+                    "text": "In 1718, Lieutenant Robert Maynard and his men cornered me in the Ocracoke Inlet.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "We fought fiercely, but I was wounded multiple times. They took my head as a trophy.",
+                    "attachments": [],
+                    "effects": [
+                        "beheaded"
+                    ],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "Tell me about your ship?",
+                    "target": "ask_ship"
+                },
+                {
+                    "label": "Where did you sail?",
+                    "target": "where_did_you_sail"
+                }
+            ]
+        },
+        "where_did_you_sail": {
+            "intent": "where_did_you_sail",
+            "triggerPhrases": [
+                "where did you sail",
+                "what places did you visit",
+                "where did you go",
+                "what seas did you sail"
+            ],
+            "messages": [
+                {
+                    "text": "We roamed the Caribbean, from the waters of the Bahamas to the coast of Central America.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "We even ventured up to the coast of North Carolina. Many a ship we raided along the way.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "Tell me about your ship?",
+                    "target": "ask_ship"
+                },
+                {
+                    "label": "What happened to you?",
+                    "target": "what_happened"
+                }
+            ]
+        },
+        "ask_favorite_song": {
+            "intent": "ask_favorite_song",
+            "triggerPhrases": [
+                "what is your favorite song",
+                "what songs do you like",
+                "tell me your favorite song",
+                "do you like music",
+                "do you listen to music"
+            ],
+            "messages": [
+                {
+                    "text": "Harr harr! Listen to this shanty!",
+                    "attachments": [
+                        {
+                            "type": "song",
+                            "url": "https://open.spotify.com/embed/track/1YFHInvslSeVXa91xNNSoQ?utm_source=generator"
+                        }
+                    ],
+                    "effects": [
+                        "dance"
+                    ],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "Tell me about your ship?",
+                    "target": "ask_ship"
+                },
+                {
+                    "label": "What happened to you?",
+                    "target": "what_happened"
+                }
+            ]
+        },
+        "unknown_input": {
+            "intent": "unknown_input",
+            "triggerPhrases": [],
+            "messages": [
+                {
+                    "text": "Harr harr! I don't understand that. Speak like a pirate or ask me somethin' I know.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "Tell me about your ship?",
+                    "target": "ask_ship"
+                },
+                {
+                    "label": "What happened to you?",
+                    "target": "what_happened"
+                }
+            ]
+        }
+    }
+}
