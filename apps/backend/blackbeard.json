@@ -183,6 +183,19 @@
                         "dance"
                     ],
                     "locationDiscover": ""
+                },
+                {
+                    "text": "Ah yes, my crew and I love this.",
+                    "attachments": [
+                        {
+                            "type": "song",
+                            "url": "https://open.spotify.com/embed/track/1YFHInvslSeVXa91xNNSoQ?utm_source=generator"
+                        }
+                    ],
+                    "effects": [
+                        "dance"
+                    ],
+                    "locationDiscover": ""
                 }
             ],
             "quickReplies": [
@@ -202,6 +215,12 @@
             "messages": [
                 {
                     "text": "Harr harr! I don't understand that. Speak like a pirate or ask me somethin' I know.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "What would you like to know, matey?",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
