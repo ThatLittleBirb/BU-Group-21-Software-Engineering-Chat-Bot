@@ -2,6 +2,48 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { all, exec, get, getDatabase, run } from './databaseService.js'
 
+/**
+ * @typedef {Object} QuickReply
+ * @property {string} label - Display label for the quick reply button.
+ * @property {string} target - Target node ID to transition to when selected.
+ */
+
+/**
+ * @typedef {Object} MessageContent
+ * @property {string} text - Message text body.
+ * @property {Array<*>} attachments - Attached media or file descriptors.
+ * @property {Array<*>} effects - UI or audio effects associated with the message.
+ * @property {string} locationDiscover - Location discovery identifier, if any.
+ */
+
+/**
+ * @typedef {Object} SerializedMessage
+ * @property {'client' | 'bot'} author - Sender of the message.
+ * @property {{ at: string, processing_id: string }} timestamp - Timestamp and turn identifier.
+ * @property {MessageContent} message_content - Structured message payload.
+ */
+
+/**
+ * @typedef {Object} SendMessageResult
+ * @property {string} conversationId - Identifier of the conversation.
+ * @property {string} nodeId - Resulting conversation node ID.
+ * @property {QuickReply[]} quickReplies - Quick replies available at the resulting node.
+ * @property {SerializedMessage[]} messages - Newly created client and bot messages.
+ */
+
+/**
+ * @typedef {Object} GetMessagesResult
+ * @property {string} nodeId - Current conversation node ID.
+ * @property {QuickReply[]} quickReplies - Quick replies available at the current node.
+ * @property {SerializedMessage[]} messages - Ordered list of messages in the conversation.
+ */
+
+/**
+ * @typedef {Object} ClearChatResult
+ * @property {string} conversationId - Identifier of the cleared conversation.
+ * @property {boolean} cleared - Indicates the conversation was cleared.
+ */
+
 const configPath = fileURLToPath(new URL('../../blackbeard.json', import.meta.url))
 const config = JSON.parse(fs.readFileSync(configPath, 'utf8'))
 
@@ -21,8 +63,17 @@ if (!config.nodes[config.classifierConfig?.fallbackNode]) {
   throw new Error('blackbeard.json fallbackNode must reference a configured node')
 }
 
+/**
+ * Error thrown when client chat input is invalid for the current conversation state.
+ */
 export class ChatInputError extends Error {}
 
+/**
+ * Ensures the `conversations` and `messages` tables and indexes exist,
+ * migrating legacy `messages` schemas if needed.
+ *
+ * @returns {void}
+ */
 function initializeSchema() {
   exec(`
     CREATE TABLE IF NOT EXISTS conversations (
@@ -46,6 +97,12 @@ function initializeSchema() {
   `)
 }
 
+/**
+ * Creates the `messages` table (or a temporary table with the same schema).
+ *
+ * @param {string} [tableName='messages'] - Name of the table to create.
+ * @returns {void}
+ */
 function createMessagesTable(tableName = 'messages') {
   exec(`
     CREATE TABLE ${tableName} (
@@ -60,15 +117,22 @@ function createMessagesTable(tableName = 'messages') {
   `)
 }
 
+/**
+ * Migrates rows from the legacy `messages` table schema to the current schema.
+ *
+ * @returns {void}
+ */
 function migrateMessagesTable() {
   inTransaction(() => {
     exec('ALTER TABLE messages RENAME TO messages_legacy')
     createMessagesTable()
+
     const oldMessages = all(`
       SELECT id, conversation_id, role, content, node_id, metadata_json, created_at
       FROM messages_legacy
       ORDER BY conversation_id, id
     `)
+
     const processingIds = new Map()
     for (const oldMessage of oldMessages) {
       if (oldMessage.role === 'user') {
@@ -87,6 +151,7 @@ function migrateMessagesTable() {
         effects: metadata.effects ?? [],
         locationDiscover: metadata.locationDiscover ?? ''
       }
+
       run(
         `INSERT INTO messages
           (id, conversation_id, author, timestamp_at, processing_id, message_content_json, node_id)
@@ -100,14 +165,33 @@ function migrateMessagesTable() {
         oldMessage.node_id
       )
     }
+
     exec('DROP TABLE messages_legacy')
   })
 }
 
+/**
+ * Normalizes text for fuzzy matching by lowercasing, stripping punctuation,
+ * and collapsing whitespace.
+ *
+ * @param {string} text - Input text to normalize.
+ * @returns {string} Normalized text.
+ */
 function normalizeText(text) {
-  return text.toLocaleLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().replace(/\s+/g, ' ')
+  return text
+    .toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .trim()
+    .replace(/\s+/g, ' ')
 }
 
+/**
+ * Computes normalized Levenshtein similarity between two strings in `[0, 1]`.
+ *
+ * @param {string} left - First string.
+ * @param {string} right - Second string.
+ * @returns {number} Similarity score between 0 (no match) and 1 (exact match).
+ */
 function similarity(left, right) {
   if (left === right) return 1
   if (!left || !right) return 0
@@ -128,6 +212,13 @@ function similarity(left, right) {
   return 1 - previous[right.length] / Math.max(left.length, right.length)
 }
 
+/**
+ * Matches a user message against configured node trigger phrases.
+ * Falls back to `classifierConfig.fallbackNode` when confidence is too low or tied.
+ *
+ * @param {string} message - Raw user message text.
+ * @returns {string} Matched node ID or fallback node ID.
+ */
 function matchNode(message) {
   const normalizedMessage = normalizeText(message)
   let bestNodeId = null
@@ -152,6 +243,16 @@ function matchNode(message) {
     : config.classifierConfig.fallbackNode
 }
 
+/**
+ * Converts a database message row into the API response format.
+ *
+ * @param {Object} row - Database row from the `messages` table.
+ * @param {'client' | 'bot'} row.author - Message author.
+ * @param {string} row.timestamp_at - ISO-8601 timestamp.
+ * @param {string} row.processing_id - Turn processing identifier.
+ * @param {string} row.message_content_json - JSON-encoded message content.
+ * @returns {SerializedMessage} Serialized message object.
+ */
 function serializeMessage(row) {
   const messageContent = JSON.parse(row.message_content_json)
   return {
@@ -164,8 +265,20 @@ function serializeMessage(row) {
   }
 }
 
+/**
+ * Persists a message to the `messages` table and returns its serialized form.
+ *
+ * @param {string} conversationId - Conversation identifier.
+ * @param {'client' | 'bot'} author - Sender of the message.
+ * @param {string} processingId - Turn processing identifier.
+ * @param {MessageContent} messageContent - Structured message content.
+ * @param {string | null} [nodeId=null] - Associated conversation node ID, if any.
+ * @returns {SerializedMessage} Newly saved, serialized message.
+ */
 function saveMessage(conversationId, author, processingId, messageContent, nodeId = null) {
   const timestamp = new Date().toISOString()
+  const serializedContent = JSON.stringify(messageContent)
+
   const result = run(
     `INSERT INTO messages
       (conversation_id, author, timestamp_at, processing_id, message_content_json, node_id)
@@ -174,8 +287,8 @@ function saveMessage(conversationId, author, processingId, messageContent, nodeI
     author,
     timestamp,
     processingId,
-    JSON.stringify(messageContent),
-    nodeId,
+    serializedContent,
+    nodeId
   )
 
   return serializeMessage({
@@ -184,11 +297,19 @@ function saveMessage(conversationId, author, processingId, messageContent, nodeI
     author,
     timestamp_at: timestamp,
     processing_id: processingId,
-    message_content_json: JSON.stringify(messageContent),
-    node_id: nodeId,
+    message_content_json: serializedContent,
+    node_id: nodeId
   })
 }
 
+/**
+ * Executes a callback inside a SQLite transaction, committing on success
+ * and rolling back on error.
+ *
+ * @template T
+ * @param {() => T} callback - Function to execute within the transaction.
+ * @returns {T} The return value of `callback`.
+ */
 function inTransaction(callback) {
   const db = getDatabase()
   db.exec('BEGIN')
@@ -202,6 +323,17 @@ function inTransaction(callback) {
   }
 }
 
+/**
+ * Processes an incoming user message or quick-reply selection, persists the
+ * client and bot messages, and advances the conversation's current node.
+ *
+ * @param {Object} params - Message parameters.
+ * @param {string} params.conversationId - Conversation identifier.
+ * @param {string} params.message - User message text.
+ * @param {string} [params.targetNode] - Optional quick-reply target node ID.
+ * @returns {SendMessageResult} Updated node state, quick replies, and new messages.
+ * @throws {ChatInputError} If `targetNode` is not an allowed quick reply for the current node.
+ */
 export function sendMessage({ conversationId, message, targetNode }) {
   initializeSchema()
 
@@ -216,7 +348,11 @@ export function sendMessage({ conversationId, message, targetNode }) {
       timestamp
     )
 
-    const conversation = get('SELECT current_node FROM conversations WHERE id = ?', conversationId)
+    const conversation = get(
+      'SELECT current_node FROM conversations WHERE id = ?',
+      conversationId
+    )
+
     let nodeId
     if (targetNode !== undefined) {
       const currentNode = config.nodes[conversation.current_node]
@@ -237,6 +373,7 @@ export function sendMessage({ conversationId, message, targetNode }) {
       conversationId
     ).next_id
     const processingId = String(nextProcessingId)
+
     const messages = [
       saveMessage(conversationId, 'client', processingId, {
         text: message,
@@ -245,7 +382,13 @@ export function sendMessage({ conversationId, message, targetNode }) {
         locationDiscover: ''
       })
     ]
-    node.messages.forEach((botMessage, index) => {
+
+    const botMessages =
+      node.messages.length > 0
+        ? [node.messages[Math.floor(Math.random() * node.messages.length)]]
+        : []
+
+    botMessages.forEach((botMessage) => {
       const messageContent = {
         text: botMessage.text,
         attachments: botMessage.attachments ?? [],
@@ -262,17 +405,31 @@ export function sendMessage({ conversationId, message, targetNode }) {
       conversationId
     )
 
-    return { conversationId, nodeId, quickReplies: node.quickReplies ?? [], messages }
+    return {
+      conversationId,
+      nodeId,
+      quickReplies: node.quickReplies ?? [],
+      messages
+    }
   })
 }
 
+/**
+ * Retrieves the current node, available quick replies, and ordered message
+ * history for a conversation.
+ *
+ * @param {string} conversationId - Conversation identifier.
+ * @returns {GetMessagesResult} Current conversation state and messages.
+ */
 export function getMessages(conversationId) {
   initializeSchema()
+
   const conversation = get(
     'SELECT current_node FROM conversations WHERE id = ?',
     conversationId
   )
   const nodeId = conversation?.current_node ?? config.startNode
+
   const rows = all(
     `SELECT id, conversation_id, author, timestamp_at, processing_id, message_content_json, node_id
      FROM messages
@@ -280,6 +437,7 @@ export function getMessages(conversationId) {
      ORDER BY id ASC`,
     conversationId
   )
+
   return {
     nodeId,
     quickReplies: config.nodes[nodeId]?.quickReplies ?? [],
@@ -287,6 +445,12 @@ export function getMessages(conversationId) {
   }
 }
 
+/**
+ * Deletes all messages for a conversation and resets its current node to `startNode`.
+ *
+ * @param {string} conversationId - Conversation identifier.
+ * @returns {ClearChatResult} Confirmation that the conversation was cleared.
+ */
 export function clearChat(conversationId) {
   initializeSchema()
 
@@ -307,6 +471,7 @@ export function clearChat(conversationId) {
       new Date().toISOString(),
       conversationId
     )
+
     return { conversationId, cleared: true }
   })
 }

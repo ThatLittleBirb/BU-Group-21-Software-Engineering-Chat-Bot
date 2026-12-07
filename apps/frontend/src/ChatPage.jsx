@@ -206,6 +206,7 @@ export default function ChatPage() {
       ) : null}
       <ChatBox
         session={session}
+        botName="Blackbeard"
         showReset={false}
         onSendMessage={(message) => void sendTurn(message.text)}
         onSelectQuickReply={(reply) => void sendTurn(reply.label, reply.target)}
