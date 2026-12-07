@@ -36,7 +36,7 @@ export function fetchMessages(req, res) {
   if (!isValidConversationId(conversationId)) {
     return res.status(400).json({ error: 'conversationId query parameter is required' })
   }
-  return res.status(200).json({ conversationId, messages: getMessages(conversationId) })
+  return res.status(200).json({ conversationId, ...getMessages(conversationId) })
 }
 
 export function deleteChat(req, res, next) {

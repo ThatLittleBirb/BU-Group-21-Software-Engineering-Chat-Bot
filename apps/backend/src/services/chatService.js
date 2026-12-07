@@ -31,20 +31,77 @@ function initializeSchema() {
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+  `)
 
-    CREATE TABLE IF NOT EXISTS messages (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
-      role TEXT NOT NULL CHECK (role IN ('user', 'bot')),
-      content TEXT NOT NULL,
-      node_id TEXT,
-      metadata_json TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
+  const columns = all('PRAGMA table_info(messages)').map(({ name }) => name)
+  if (columns.length > 0 && !columns.includes('author')) {
+    migrateMessagesTable()
+  } else if (columns.length === 0) {
+    createMessagesTable()
+  }
 
+  exec(`
     CREATE INDEX IF NOT EXISTS messages_conversation_id_id
       ON messages (conversation_id, id);
   `)
+}
+
+function createMessagesTable(tableName = 'messages') {
+  exec(`
+    CREATE TABLE ${tableName} (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+      author TEXT NOT NULL CHECK (author IN ('client', 'bot')),
+      timestamp_at TEXT NOT NULL,
+      processing_id TEXT NOT NULL,
+      message_content_json TEXT NOT NULL,
+      node_id TEXT
+    );
+  `)
+}
+
+function migrateMessagesTable() {
+  inTransaction(() => {
+    exec('ALTER TABLE messages RENAME TO messages_legacy')
+    createMessagesTable()
+    const oldMessages = all(`
+      SELECT id, conversation_id, role, content, node_id, metadata_json, created_at
+      FROM messages_legacy
+      ORDER BY conversation_id, id
+    `)
+    const processingIds = new Map()
+    for (const oldMessage of oldMessages) {
+      if (oldMessage.role === 'user') {
+        processingIds.set(
+          oldMessage.conversation_id,
+          (processingIds.get(oldMessage.conversation_id) ?? 0) + 1
+        )
+      } else if (!processingIds.has(oldMessage.conversation_id)) {
+        processingIds.set(oldMessage.conversation_id, 1)
+      }
+
+      const metadata = JSON.parse(oldMessage.metadata_json)
+      const messageContent = {
+        text: oldMessage.content,
+        attachments: metadata.attachments ?? [],
+        effects: metadata.effects ?? [],
+        locationDiscover: metadata.locationDiscover ?? ''
+      }
+      run(
+        `INSERT INTO messages
+          (id, conversation_id, author, timestamp_at, processing_id, message_content_json, node_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        oldMessage.id,
+        oldMessage.conversation_id,
+        oldMessage.role === 'user' ? 'client' : 'bot',
+        oldMessage.created_at,
+        String(processingIds.get(oldMessage.conversation_id)),
+        JSON.stringify(messageContent),
+        oldMessage.node_id
+      )
+    }
+    exec('DROP TABLE messages_legacy')
+  })
 }
 
 function normalizeText(text) {
@@ -96,39 +153,39 @@ function matchNode(message) {
 }
 
 function serializeMessage(row) {
+  const messageContent = JSON.parse(row.message_content_json)
   return {
-    id: row.id,
-    conversationId: row.conversation_id,
-    role: row.role,
-    content: row.content,
-    nodeId: row.node_id,
-    createdAt: row.created_at,
-    ...JSON.parse(row.metadata_json)
+    author: row.author,
+    timestamp: {
+      at: row.timestamp_at,
+      processing_id: row.processing_id
+    },
+    message_content: messageContent
   }
 }
 
-function saveMessage(conversationId, role, content, nodeId, metadata) {
-  const createdAt = new Date().toISOString()
+function saveMessage(conversationId, author, processingId, messageContent, nodeId = null) {
+  const timestamp = new Date().toISOString()
   const result = run(
     `INSERT INTO messages
-      (conversation_id, role, content, node_id, metadata_json, created_at)
+      (conversation_id, author, timestamp_at, processing_id, message_content_json, node_id)
      VALUES (?, ?, ?, ?, ?, ?)`,
     conversationId,
-    role,
-    content,
+    author,
+    timestamp,
+    processingId,
+    JSON.stringify(messageContent),
     nodeId,
-    JSON.stringify(metadata),
-    createdAt
   )
 
   return serializeMessage({
     id: Number(result.lastInsertRowid),
     conversation_id: conversationId,
-    role,
-    content,
+    author,
+    timestamp_at: timestamp,
+    processing_id: processingId,
+    message_content_json: JSON.stringify(messageContent),
     node_id: nodeId,
-    metadata_json: JSON.stringify(metadata),
-    created_at: createdAt
   })
 }
 
@@ -173,17 +230,29 @@ export function sendMessage({ conversationId, message, targetNode }) {
     }
 
     const node = config.nodes[nodeId]
-    const messages = [saveMessage(conversationId, 'user', message, null, {})]
+    const nextProcessingId = get(
+      `SELECT COALESCE(MAX(CAST(processing_id AS INTEGER)), 0) + 1 AS next_id
+       FROM messages
+       WHERE conversation_id = ?`,
+      conversationId
+    ).next_id
+    const processingId = String(nextProcessingId)
+    const messages = [
+      saveMessage(conversationId, 'client', processingId, {
+        text: message,
+        attachments: [],
+        effects: [],
+        locationDiscover: ''
+      })
+    ]
     node.messages.forEach((botMessage, index) => {
-      const metadata = {
+      const messageContent = {
+        text: botMessage.text,
         attachments: botMessage.attachments ?? [],
         effects: botMessage.effects ?? [],
         locationDiscover: botMessage.locationDiscover ?? ''
       }
-      if (index === node.messages.length - 1) {
-        metadata.quickReplies = node.quickReplies ?? []
-      }
-      messages.push(saveMessage(conversationId, 'bot', botMessage.text, nodeId, metadata))
+      messages.push(saveMessage(conversationId, 'bot', processingId, messageContent, nodeId))
     })
 
     run(
@@ -193,20 +262,29 @@ export function sendMessage({ conversationId, message, targetNode }) {
       conversationId
     )
 
-    return { conversationId, nodeId, messages }
+    return { conversationId, nodeId, quickReplies: node.quickReplies ?? [], messages }
   })
 }
 
 export function getMessages(conversationId) {
   initializeSchema()
+  const conversation = get(
+    'SELECT current_node FROM conversations WHERE id = ?',
+    conversationId
+  )
+  const nodeId = conversation?.current_node ?? config.startNode
   const rows = all(
-    `SELECT id, conversation_id, role, content, node_id, metadata_json, created_at
+    `SELECT id, conversation_id, author, timestamp_at, processing_id, message_content_json, node_id
      FROM messages
      WHERE conversation_id = ?
      ORDER BY id ASC`,
     conversationId
   )
-  return rows.map(serializeMessage)
+  return {
+    nodeId,
+    quickReplies: config.nodes[nodeId]?.quickReplies ?? [],
+    messages: rows.map(serializeMessage)
+  }
 }
 
 export function clearChat(conversationId) {

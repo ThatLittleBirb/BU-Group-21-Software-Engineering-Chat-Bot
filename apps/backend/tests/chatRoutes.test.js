@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import request from 'supertest'
 import app from '../src/app.js'
-import { closeDatabase, initDatabase } from '../src/services/databaseService.js'
+import { closeDatabase, exec, initDatabase, run } from '../src/services/databaseService.js'
 
 describe('chat API', () => {
   beforeEach(() => {
@@ -19,9 +19,23 @@ describe('chat API', () => {
 
     expect(sent.status).toBe(200)
     expect(sent.body.nodeId).toBe('welcome')
-    expect(sent.body.messages.map(({ role }) => role)).toEqual(['user', 'bot', 'bot'])
-    expect(sent.body.messages[1].content).toContain('Ahoy!')
-    expect(sent.body.messages[2].quickReplies).toEqual([
+    expect(sent.body.messages.map(({ author }) => author)).toEqual(['client', 'bot', 'bot'])
+    expect(sent.body.messages[1].message_content.text).toContain('Ahoy!')
+    expect(sent.body.messages[0]).toMatchObject({
+      author: 'client',
+      timestamp: {
+        at: expect.any(String),
+        processing_id: '1'
+      },
+      message_content: {
+        text: 'Hello!',
+        attachments: [],
+        effects: [],
+        locationDiscover: ''
+      }
+    })
+    expect(sent.body.messages[1].timestamp.processing_id).toBe('1')
+    expect(sent.body.quickReplies).toEqual([
       { label: 'Tell me about your ship.', target: 'ask_ship' },
       { label: 'What happened to you?', target: 'what_happened' },
       { label: "What's your favorite song?", target: 'ask_favorite_song' }
@@ -32,6 +46,7 @@ describe('chat API', () => {
       .query({ conversationId: 'conversation-1' })
     expect(history.status).toBe(200)
     expect(history.body.messages).toEqual(sent.body.messages)
+    expect(history.body.quickReplies).toEqual(sent.body.quickReplies)
   })
 
   it('follows an available quick reply target and preserves message metadata', async () => {
@@ -45,9 +60,21 @@ describe('chat API', () => {
 
     expect(sent.status).toBe(200)
     expect(sent.body.nodeId).toBe('ask_ship')
-    expect(sent.body.messages[1].attachments[0].type).toBe('img')
-    expect(sent.body.messages[1].nodeId).toBe('ask_ship')
-    expect(sent.body.messages.at(-1).quickReplies[0].target).toBe('what_happened')
+    expect(sent.body.messages[1].message_content.attachments[0].type).toBe('img')
+    expect(sent.body.messages.at(-1).message_content.text).toContain('We sailed her')
+    expect(sent.body.quickReplies[0].target).toBe('what_happened')
+
+    const followup = await request(app)
+      .post('/api/sendmessage')
+      .send({
+        conversationId: 'conversation-1',
+        message: 'What happened to your ship?',
+        targetNode: 'what_happened'
+      })
+    expect(followup.status).toBe(200)
+    expect(followup.body.messages.every(
+      ({ timestamp }) => timestamp.processing_id === '2'
+    )).toBe(true)
   })
 
   it('rejects a quick reply that is not offered by the current node', async () => {
@@ -75,7 +102,7 @@ describe('chat API', () => {
 
     expect(sent.status).toBe(200)
     expect(sent.body.nodeId).toBe('unknown_input')
-    expect(sent.body.messages[1].content).toContain("I don't understand")
+    expect(sent.body.messages[1].message_content.text).toContain("I don't understand")
   })
 
   it('clears only the selected chat and resets it to the start node', async () => {
@@ -111,6 +138,82 @@ describe('chat API', () => {
       })
     expect(quickReplyAfterClear.status).toBe(200)
     expect(quickReplyAfterClear.body.nodeId).toBe('ask_ship')
+  })
+
+  it('migrates existing message rows to the new message format', async () => {
+    exec(`
+      CREATE TABLE conversations (
+        id TEXT PRIMARY KEY,
+        current_node TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+        role TEXT NOT NULL CHECK (role IN ('user', 'bot')),
+        content TEXT NOT NULL,
+        node_id TEXT,
+        metadata_json TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+      INSERT INTO conversations (id, current_node, created_at, updated_at)
+      VALUES ('legacy-chat', 'ask_ship', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');
+    `)
+    run(
+      `INSERT INTO messages
+        (conversation_id, role, content, node_id, metadata_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      'legacy-chat',
+      'user',
+      'hello',
+      null,
+      '{}',
+      '2026-01-01T00:00:00.000Z'
+    )
+    run(
+      `INSERT INTO messages
+        (conversation_id, role, content, node_id, metadata_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      'legacy-chat',
+      'bot',
+      'Ahoy!',
+      'welcome',
+      JSON.stringify({
+        attachments: [],
+        effects: [],
+        locationDiscover: ''
+      }),
+      '2026-01-01T00:00:01.000Z'
+    )
+
+    const history = await request(app)
+      .get('/api/getmessages')
+      .query({ conversationId: 'legacy-chat' })
+
+    expect(history.status).toBe(200)
+    expect(history.body.messages).toEqual([
+      {
+        author: 'client',
+        timestamp: { at: '2026-01-01T00:00:00.000Z', processing_id: '1' },
+        message_content: {
+          text: 'hello',
+          attachments: [],
+          effects: [],
+          locationDiscover: ''
+        }
+      },
+      {
+        author: 'bot',
+        timestamp: { at: '2026-01-01T00:00:01.000Z', processing_id: '1' },
+        message_content: {
+          text: 'Ahoy!',
+          attachments: [],
+          effects: [],
+          locationDiscover: ''
+        }
+      }
+    ])
   })
 
   it('validates required endpoint inputs', async () => {
