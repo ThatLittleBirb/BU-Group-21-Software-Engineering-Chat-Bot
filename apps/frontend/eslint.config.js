@@ -20,7 +20,12 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/ChatBox.jsx', 'src/chatbox/**/*.{js,jsx}'],
+    files: [
+      'src/ChatBox.jsx',
+      'src/ChatPage.jsx',
+      'src/api/**/*.{js,jsx}',
+      'src/chatbox/**/*.{js,jsx}',
+    ],
     plugins: {
       jsdoc,
     },

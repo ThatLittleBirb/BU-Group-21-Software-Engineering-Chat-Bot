@@ -1,0 +1,197 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import ChatPage from '../../src/ChatPage.jsx'
+
+function jsonResponse(body, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    text: async () => JSON.stringify(body),
+  }
+}
+
+function backendMessage(author, text, processingId = '1') {
+  return {
+    author,
+    timestamp: { at: '2026-12-07T12:00:00.000Z', processing_id: processingId },
+    message_content: {
+      text,
+      attachments: [],
+      effects: [],
+      locationDiscover: '',
+    },
+  }
+}
+
+const welcomeReply = { label: 'Tell me about your ship.', target: 'ask_ship' }
+
+beforeEach(() => {
+  sessionStorage.clear()
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('ChatPage', () => {
+  it('loads history, sends text and quick replies, and updates the transcript', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          conversationId: 'stored-id',
+          nodeId: 'welcome',
+          quickReplies: [welcomeReply],
+          messages: [backendMessage('bot', 'Welcome aboard')],
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          conversationId: 'stored-id',
+          nodeId: 'welcome',
+          quickReplies: [welcomeReply],
+          messages: [
+            backendMessage('client', 'Hello', '1'),
+            backendMessage('bot', 'Ahoy!', '1'),
+          ],
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          conversationId: 'stored-id',
+          nodeId: 'ask_ship',
+          quickReplies: [],
+          messages: [
+            backendMessage('client', welcomeReply.label, '2'),
+            backendMessage('bot', 'We sailed her home.', '2'),
+          ],
+        })
+      )
+    vi.stubGlobal('fetch', fetch)
+    sessionStorage.setItem('chat.conversationId', 'stored-id')
+    const user = userEvent.setup()
+
+    render(<ChatPage />)
+
+    expect(await screen.findByText('Welcome aboard')).toBeInTheDocument()
+    const input = screen.getByLabelText('Message input')
+    await user.type(input, 'Hello')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+
+    expect(await screen.findByText('Ahoy!')).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(3)
+
+    await user.click(screen.getByRole('button', { name: welcomeReply.label }))
+    expect(await screen.findByText('We sailed her home.')).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(5)
+
+    expect(fetch.mock.calls[1][0]).toBe('/api/sendmessage')
+    expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({
+      conversationId: 'stored-id',
+      message: 'Hello',
+    })
+    expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({
+      conversationId: 'stored-id',
+      message: welcomeReply.label,
+      targetNode: welcomeReply.target,
+    })
+  })
+
+  it('clears server history before resetting local messages and quick replies', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          conversationId: 'stored-id',
+          nodeId: 'welcome',
+          quickReplies: [welcomeReply],
+          messages: [backendMessage('bot', 'Existing history')],
+        })
+      )
+      .mockResolvedValueOnce(jsonResponse({ conversationId: 'stored-id', cleared: true }))
+    vi.stubGlobal('fetch', fetch)
+    sessionStorage.setItem('chat.conversationId', 'stored-id')
+    const user = userEvent.setup()
+
+    render(<ChatPage />)
+    expect(await screen.findByText('Existing history')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Reset conversation' }))
+
+    await waitFor(() => {
+      expect(screen.queryByText('Existing history')).not.toBeInTheDocument()
+    })
+    expect(screen.getByRole('button', { name: welcomeReply.label })).toBeInTheDocument()
+    expect(fetch.mock.calls[1]).toEqual([
+      '/api/clearchat?conversationId=stored-id',
+      { method: 'DELETE' },
+    ])
+  })
+
+  it('shows recoverable load, send, and reset errors', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ error: 'Load failed' }, 500))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          conversationId: 'stored-id',
+          nodeId: 'welcome',
+          quickReplies: [],
+          messages: [],
+        })
+      )
+      .mockResolvedValueOnce(jsonResponse({ error: 'Send failed' }, 500))
+      .mockResolvedValueOnce(jsonResponse({ error: 'Reset failed' }, 500))
+    vi.stubGlobal('fetch', fetch)
+    sessionStorage.setItem('chat.conversationId', 'stored-id')
+    const user = userEvent.setup()
+
+    render(<ChatPage />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Load failed')
+    await user.click(screen.getByRole('button', { name: 'Retry loading' }))
+
+    const input = await screen.findByLabelText('Message input')
+    await user.type(input, 'Hello')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Send failed')
+
+    await user.click(screen.getByRole('button', { name: 'Reset conversation' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Reset failed')
+    expect(screen.getByText('Hello')).toBeInTheDocument()
+  })
+
+  it('creates and reuses a session-stored conversation ID', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          conversationId: 'new-id',
+          nodeId: 'welcome',
+          quickReplies: [],
+          messages: [],
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          conversationId: 'new-id',
+          nodeId: 'welcome',
+          quickReplies: [],
+          messages: [backendMessage('client', 'Hello')],
+        })
+      )
+    vi.stubGlobal('fetch', fetch)
+    const user = userEvent.setup()
+
+    render(<ChatPage />)
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+    const input = await screen.findByLabelText('Message input')
+    const conversationId = sessionStorage.getItem('chat.conversationId')
+    expect(conversationId).toBeTruthy()
+    expect(fetch.mock.calls[0][0]).toContain(`conversationId=${conversationId}`)
+
+    await user.type(input, 'Hello')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+
+    expect(JSON.parse(fetch.mock.calls[1][1].body).conversationId).toBe(conversationId)
+  })
+})
