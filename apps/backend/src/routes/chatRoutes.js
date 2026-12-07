@@ -1,9 +1,10 @@
 import { Router } from "express";
+import { deleteChat, fetchMessages, postMessage } from '../controllers/chatController.js'
 
 const router = Router();
 
-router.get("/api/messages", (req, res) => {
-    res.send("Testy testy");
-})
+router.post('/api/sendmessage', postMessage)
+router.get('/api/getmessages', fetchMessages)
+router.delete('/api/clearchat', deleteChat)
 
 export default router;
