@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
+apps/backend/data/database.sqlite-shm
+apps/backend/data/database.sqlite-wal
 
 # Editor directories and files
 .vscode/*
