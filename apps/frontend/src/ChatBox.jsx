@@ -342,8 +342,16 @@ export default class ChatBox extends Component {
           ))}
 
           {isTyping ? (
-            <div className="chatbox__typing" role="status" aria-live="polite">
-              {`${botName} is typing...`}
+            <div 
+              className="chatbox__typing"
+              role="status"
+              aria-live="polite">
+              {`${botName} is typing`}
+              <span className="chatbox__typing-dots" aria-hidden="true">
+                <span className="chatbox__typing-dot">.</span>
+                <span className="chatbox__typing-dot">.</span>
+                <span className="chatbox__typing-dot">.</span>
+              </span>
             </div>
           ) : null}
 

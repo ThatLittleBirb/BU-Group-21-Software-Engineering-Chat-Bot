@@ -13,6 +13,7 @@ import {
 } from './api/chatApi.js'
 
 const CONVERSATION_STORAGE_KEY = 'chat.conversationId'
+const TYPING_DELAY_MS = 1500
 
 /**
  * Returns a stable conversation ID for the current browser tab.
@@ -126,9 +127,17 @@ export default function ChatPage() {
 
       updateBusy(true)
       setError('')
+      const typingStartedAt = Date.now()
       session.setTyping(true)
       try {
         const response = await sendChatMessage({ conversationId, message, targetNode })
+        if (!mountedRef.current) {
+          return
+        }
+        const remainingDelay = TYPING_DELAY_MS - (Date.now() - typingStartedAt)
+        if (remainingDelay > 0) {
+          await new Promise((resolve) => setTimeout(resolve, remainingDelay))
+        }
         if (!mountedRef.current) {
           return
         }

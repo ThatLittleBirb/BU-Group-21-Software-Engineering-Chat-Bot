@@ -234,6 +234,43 @@
   font-style: italic;
 }
 
+.chatbox__typing-dots {
+  display: inline-flex;
+}
+
+.chatbox__typing-dot {
+  animation: chatbox-typing-dot 1.2s infinite;
+}
+
+.chatbox__typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.chatbox__typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes chatbox-typing-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chatbox__typing-dot {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 .chatbox__quick-replies {
   display: flex;
   flex-wrap: wrap;
