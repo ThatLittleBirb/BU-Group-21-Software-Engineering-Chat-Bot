@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ChatBox from './ChatBox.jsx'
 import ChatSession from './chatbox/models/ChatSession.js'
+import getRandomTypingDelayMs from './chatbox/utils/typingDelay.js'
 import {
   clearConversation,
   getConversation,
@@ -13,7 +14,6 @@ import {
 } from './api/chatApi.js'
 
 const CONVERSATION_STORAGE_KEY = 'chat.conversationId'
-const TYPING_DELAY_MS = 1500
 
 /**
  * Returns a stable conversation ID for the current browser tab.
@@ -128,6 +128,7 @@ export default function ChatPage({ onSettingsClick } = {}) {
 
       updateBusy(true)
       setError('')
+      const typingDelayMs = getRandomTypingDelayMs()
       const typingStartedAt = Date.now()
       session.setTyping(true)
       try {
@@ -135,7 +136,7 @@ export default function ChatPage({ onSettingsClick } = {}) {
         if (!mountedRef.current) {
           return
         }
-        const remainingDelay = TYPING_DELAY_MS - (Date.now() - typingStartedAt)
+        const remainingDelay = typingDelayMs - (Date.now() - typingStartedAt)
         if (remainingDelay > 0) {
           await new Promise((resolve) => setTimeout(resolve, remainingDelay))
         }
