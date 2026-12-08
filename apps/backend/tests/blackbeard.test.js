@@ -31,6 +31,14 @@ describe('blackbeard.json', () => {
     expect(nodes).toHaveProperty(data.startNode)
   })
 
+  it('has five non-empty greetings', () => {
+    expect(data.greetings).toHaveLength(5)
+    data.greetings.forEach((greeting) => {
+      expect(typeof greeting).toBe('string')
+      expect(greeting.trim()).not.toBe('')
+    })
+  })
+
   it('has at least one node', () => {
     expect(ids.length).toBeGreaterThan(0)
   })
