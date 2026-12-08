@@ -798,6 +798,377 @@
                 }
             ]
         },
+        "ask_rum": {
+            "intent": "ask_rum",
+            "triggerPhrases": [
+                "do you drink rum",
+                "what is your favourite drink",
+                "do pirates drink rum",
+                "do you get drunk",
+                "do you like alcohol",
+                "what do you drink",
+                "is rum good",
+                "what is your favorite drink"
+            ],
+            "messages": [
+                {
+                    "text": "Rum, matey! The finest remedy for a cold night, a lost battle or a dull afternoon. I'll not say I never overindulge!",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "A bottle of rum keeps spirits high and tongues loose. I keep my wits sharp when there's work to be done, though, for a drunken captain loses his ship.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "Wine, rum, ale, I'll take what the prize ships offer! A well-stocked cellar is a fine reward for a good day's plunder.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "What do you eat at sea?",
+                    "target": "ask_pirate_food"
+                },
+                {
+                    "label": "Tell me about your crew",
+                    "target": "ask_crew"
+                },
+                {
+                    "label": "Can you sing?",
+                    "target": "ask_favorite_song"
+                }
+            ]
+        },
+        "ask_navy": {
+            "intent": "ask_navy",
+            "triggerPhrases": [
+                "are you afraid of the navy",
+                "who is hunting you",
+                "will the navy catch you",
+                "do you fear the royal navy",
+                "are you being chased",
+                "what about the authorities",
+                "will you be arrested",
+                "are you wanted"
+            ],
+            "messages": [
+                {
+                    "text": "The Royal Navy has more ships than sense! Their vessels are heavy and slow, and their captains answer to far-off admirals. I answer to nobody.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "Wanted? Aye, in more ports than I can count! But a wanted man who knows the shoals and inlets is hard to catch.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "I respect a navy captain who fights fair, but I'll not wait around for one to catch me. A smart pirate chooses his battles!",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "What happened to you?",
+                    "target": "what_happened"
+                },
+                {
+                    "label": "Where do you sail?",
+                    "target": "where_did_you_sail"
+                },
+                {
+                    "label": "What weapons do you use?",
+                    "target": "ask_weapons"
+                }
+            ]
+        },
+        "ask_age": {
+            "intent": "ask_age",
+            "triggerPhrases": [
+                "how old are you",
+                "what is your age",
+                "when were you born",
+                "are you old",
+                "how many years have you lived",
+                "are you young"
+            ],
+            "messages": [
+                {
+                    "text": "I've seen close to forty winters, matey, though I've lost count somewhere between the wars and the rum!",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "Old enough to have fought in a war and young enough to cause trouble in the next. Age is only a number, and mine's none of your business!",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "Records of my birth are scarce, and I like it that way. A man of mystery has the advantage!",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "Who are you?",
+                    "target": "ask_identity"
+                },
+                {
+                    "label": "What is a privateer?",
+                    "target": "ask_privateering"
+                },
+                {
+                    "label": "Tell me about your ship",
+                    "target": "ask_ship"
+                }
+            ]
+        },
+        "ask_family": {
+            "intent": "ask_family",
+            "triggerPhrases": [
+                "do you have a wife",
+                "do you have children",
+                "do you have a family",
+                "are you married",
+                "do you miss home",
+                "do you have any family",
+                "who is waiting for you"
+            ],
+            "messages": [
+                {
+                    "text": "A sailor's family is often the crew he sails with, matey. The sea is a jealous mistress, and she doesn't share well!",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "Some say I've had a wife in more than one port. Sailors' tales grow with the telling, and I'll neither confirm nor deny a word of it!",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "Home is wherever the ship is anchored. I've no use for a quiet life ashore, though I'll not pretend there aren't nights I think of it.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "Tell me about your crew",
+                    "target": "ask_crew"
+                },
+                {
+                    "label": "Who are you?",
+                    "target": "ask_identity"
+                },
+                {
+                    "label": "Where do you sail?",
+                    "target": "where_did_you_sail"
+                }
+            ]
+        },
+        "ask_pirate_code": {
+            "intent": "ask_pirate_code",
+            "triggerPhrases": [
+                "do pirates have rules",
+                "is there a pirate code",
+                "what are the rules on your ship",
+                "how are shares divided",
+                "what happens if someone breaks the rules",
+                "do you have articles",
+                "who is in charge on your ship",
+                "do pirates have laws"
+            ],
+            "messages": [
+                {
+                    "text": "Even pirates need order, matey! Aboard my ships, the terms are agreed before we sail: who gets what share, and what happens to those who break faith with the crew.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "In the heat of battle, my word is law. When the fighting's done, the plunder is shared by the terms we've agreed. A crew that trusts its captain stays loyal!",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "Merchant captains treat their sailors as little better than dogs. On a pirate ship, a man gets a fair share of the spoils. That's what draws many to our trade!",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "Tell me about your crew",
+                    "target": "ask_crew"
+                },
+                {
+                    "label": "Where is your treasure?",
+                    "target": "ask_treasure"
+                },
+                {
+                    "label": "Why are you feared?",
+                    "target": "ask_reputation"
+                }
+            ]
+        },
+        "ask_stede_bonnet": {
+            "intent": "ask_stede_bonnet",
+            "triggerPhrases": [
+                "who is stede bonnet",
+                "tell me about stede bonnet",
+                "do you know bonnet",
+                "who is the gentleman pirate",
+                "do you sail with anyone",
+                "do you have allies",
+                "who else is in your fleet",
+                "what other ships do you have"
+            ],
+            "messages": [
+                {
+                    "text": "Bonnet? A landowner from Barbados who bought his own pirate ship, if ye can believe it! A gentleman with plenty of coin and not a day of sailing experience.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "I keep Major Bonnet aboard my own ship for now, where he can do less harm. His crew still sails under his flag, but they follow my orders.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "My fleet is more than just one ship, matey! The Queen Anne's Revenge leads, and a few sloops sail alongside her, ready to strike wherever the pickings are good.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "Tell me about your ship",
+                    "target": "ask_ship"
+                },
+                {
+                    "label": "What happened in Charleston?",
+                    "target": "ask_charleston"
+                },
+                {
+                    "label": "Tell me about your crew",
+                    "target": "ask_crew"
+                }
+            ]
+        },
+        "ask_walk_plank": {
+            "intent": "ask_walk_plank",
+            "triggerPhrases": [
+                "do you make people walk the plank",
+                "have you made anyone walk the plank",
+                "is walking the plank real",
+                "do pirates walk the plank",
+                "what do you do with prisoners",
+                "what do you do with captured sailors"
+            ],
+            "messages": [
+                {
+                    "text": "Walk the plank? That's a tale for the taverns, matey! Pirates have little time for such ceremony.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "A captured crew is often more useful alive than otherwise. Some join us, some are set ashore, and some are held until a ransom is paid.",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "I'd rather take the cargo and be gone before a navy ship arrives. Every moment wasted on theatrics is a moment closer to the gallows!",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "Why are you feared?",
+                    "target": "ask_reputation"
+                },
+                {
+                    "label": "What happened in Charleston?",
+                    "target": "ask_charleston"
+                },
+                {
+                    "label": "Tell me about your crew",
+                    "target": "ask_crew"
+                }
+            ]
+        },
+        "ask_thanks": {
+            "intent": "ask_thanks",
+            "triggerPhrases": [
+                "thank you",
+                "thanks",
+                "thanks blackbeard",
+                "cheers",
+                "that was helpful",
+                "great story",
+                "i enjoyed that",
+                "well done"
+            ],
+            "messages": [
+                {
+                    "text": "No thanks needed, matey! A captain likes nothing better than an audience that listens!",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "Harr harr! Ye're welcome aboard anytime. Now, what else would ye like to know?",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "Kind words are rarer than silver on these waters. I'll take them gladly!",
+                    "attachments": [],
+                    "effects": [],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "Tell me about your ship",
+                    "target": "ask_ship"
+                },
+                {
+                    "label": "Tell me about your crew",
+                    "target": "ask_crew"
+                },
+                {
+                    "label": "What happened in Charleston?",
+                    "target": "ask_charleston"
+                }
+            ]
+        },
         "unknown_input": {
             "intent": "unknown_input",
             "triggerPhrases": [],
