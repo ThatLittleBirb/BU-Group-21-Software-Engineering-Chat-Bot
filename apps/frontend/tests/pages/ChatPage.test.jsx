@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ChatPage from '../../src/ChatPage.jsx'
+import getRandomTypingDelayMs from '../../src/chatbox/utils/typingDelay.js'
 
 function jsonResponse(body, status = 200) {
   return {
@@ -31,10 +32,24 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
 describe('ChatPage', () => {
+  it('chooses a typing delay between one and four seconds, inclusive', () => {
+    const random = vi
+      .spyOn(Math, 'random')
+      .mockReturnValueOnce(0)
+      .mockReturnValueOnce(0.5)
+      .mockReturnValueOnce(0.9999999)
+
+    expect(getRandomTypingDelayMs()).toBe(1000)
+    expect(getRandomTypingDelayMs()).toBe(2500)
+    expect(getRandomTypingDelayMs()).toBe(4000)
+    random.mockRestore()
+  })
+
   it('loads history, sends text and quick replies, and updates the transcript', async () => {
     const fetch = vi
       .fn()
@@ -70,6 +85,7 @@ describe('ChatPage', () => {
       )
     vi.stubGlobal('fetch', fetch)
     sessionStorage.setItem('chat.conversationId', 'stored-id')
+    vi.spyOn(Math, 'random').mockReturnValue(0)
     const user = userEvent.setup()
 
     render(<ChatPage />)
@@ -79,11 +95,13 @@ describe('ChatPage', () => {
     await user.type(input, 'Hello')
     await user.click(screen.getByRole('button', { name: 'Send' }))
 
-    expect(await screen.findByText('Ahoy!')).toBeInTheDocument()
+    expect(await screen.findByText('Ahoy!', {}, { timeout: 2000 })).toBeInTheDocument()
     expect(screen.getAllByRole('article')).toHaveLength(3)
 
     await user.click(screen.getByRole('button', { name: welcomeReply.label }))
-    expect(await screen.findByText('We sailed her home.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('We sailed her home.', {}, { timeout: 2000 })
+    ).toBeInTheDocument()
     expect(screen.getAllByRole('article')).toHaveLength(5)
 
     expect(fetch.mock.calls[1][0]).toBe('/api/sendmessage')

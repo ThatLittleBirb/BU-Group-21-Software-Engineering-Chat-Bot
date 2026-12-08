@@ -1,8 +1,17 @@
-import { useEffect, useRef } from "react";
-import { Routes, Route } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Routes, Route, useNavigate } from "react-router";
 import Home from "./Home.jsx";
 import ChatPage from "./ChatPage";
-import Navbar from "./Navbar.jsx";
+import SettingsPage from "./SettingsPage.jsx";
+import "./App.css";
+
+const FONT_SIZE_STORAGE_KEY = "app.fontSize";
+const FONT_SIZE_VALUES = ["regular", "large", "extra-large"];
+
+function getInitialFontSize() {
+  const storedFontSize = localStorage.getItem(FONT_SIZE_STORAGE_KEY);
+  return FONT_SIZE_VALUES.includes(storedFontSize) ? storedFontSize : "regular";
+}
 
 function BackgroundVideo() {
   const videoRef = useRef(null);
@@ -76,13 +85,35 @@ function BackgroundVideo() {
 }
 
 export default function App() {
+  const navigate = useNavigate();
+  const [fontSize, setFontSize] = useState(getInitialFontSize);
+
+  function handleFontSizeChange(value) {
+    localStorage.setItem(FONT_SIZE_STORAGE_KEY, value);
+    setFontSize(value);
+  }
+
   return (
     <>
       <BackgroundVideo />
-      <Routes>
-        <Route index element={<Home />} />
-        <Route path="/chat" element={<ChatPage />} />
-      </Routes>
+      <div className="app-shell" data-font-size={fontSize}>
+        <Routes>
+          <Route index element={<Home />} />
+          <Route
+            path="/chat"
+            element={<ChatPage onSettingsClick={() => navigate("/settings")} />}
+          />
+          <Route
+            path="/settings"
+            element={
+              <SettingsPage
+                fontSize={fontSize}
+                onFontSizeChange={handleFontSizeChange}
+              />
+            }
+          />
+        </Routes>
+      </div>
     </>
   );
 }

@@ -1,3 +1,16 @@
+.app-shell {
+  --app-font-scale: 1;
+  flex: 1;
+}
+
+.app-shell[data-font-size="large"] {
+  --app-font-scale: 1.2;
+}
+
+.app-shell[data-font-size="extra-large"] {
+  --app-font-scale: 1.4;
+}
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;

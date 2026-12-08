@@ -24,6 +24,7 @@ import ChatSession from './chatbox/models/ChatSession.js'
  * @property {(message: import('./chatbox/models/MessageModel.js').default) => void} [onSendMessage] - Fired when the user submits a text message.
  * @property {(reply: import('./chatbox/models/QuickReplyModel.js').default, message: import('./chatbox/models/MessageModel.js').default) => void} [onSelectQuickReply] - Fired when the user selects a quick reply.
  * @property {() => void} [onReset] - Fired when the user resets the conversation.
+ * @property {() => void} [onSettingsClick] - Fired when the user opens app settings.
  * @property {(effects: string[], message: import('./chatbox/models/MessageModel.js').default) => void} [onEffectTrigger] - Fired when a newly added message carries `effects`.
  * @property {(locationSlug: string, message: import('./chatbox/models/MessageModel.js').default) => void} [onLocationDiscover] - Fired when a newly added message carries `locationDiscover`.
  */
@@ -310,10 +311,19 @@ export default class ChatBox extends Component {
       <section className="chatbox" aria-label={title}>
         <header className="chatbox__header">
           <h2 className="chatbox__title">{title}</h2>
+          {typeof this.props.onSettingsClick === 'function' ? (
+            <button
+              type="button"
+              className="chatbox__header-btn"
+              onClick={this.props.onSettingsClick}
+            >
+              Settings
+            </button>
+          ) : null}
           {showReset ? (
             <button
               type="button"
-              className="chatbox__reset-btn"
+              className="chatbox__header-btn chatbox__reset-btn"
               onClick={this.handleReset}
             >
               Reset

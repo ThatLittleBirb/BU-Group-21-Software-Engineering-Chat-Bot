@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ChatBox from './ChatBox.jsx'
 import ChatSession from './chatbox/models/ChatSession.js'
+import getRandomTypingDelayMs from './chatbox/utils/typingDelay.js'
 import {
   clearConversation,
   getConversation,
@@ -13,7 +14,6 @@ import {
 } from './api/chatApi.js'
 
 const CONVERSATION_STORAGE_KEY = 'chat.conversationId'
-const TYPING_DELAY_MS = 1500
 
 /**
  * Returns a stable conversation ID for the current browser tab.
@@ -35,9 +35,10 @@ function getConversationId() {
 /**
  * Displays the transcript and coordinates its API-backed conversation state.
  *
+ * @param {{ onSettingsClick?: () => void }} [props] - Optional app settings navigation callback.
  * @returns {import('react').ReactNode} Chat page.
  */
-export default function ChatPage() {
+export default function ChatPage({ onSettingsClick } = {}) {
   const [session] = useState(() => new ChatSession({ isTyping: true }))
   const [conversationId, setConversationId] = useState('')
   const [busy, setBusy] = useState(true)
@@ -127,6 +128,7 @@ export default function ChatPage() {
 
       updateBusy(true)
       setError('')
+      const typingDelayMs = getRandomTypingDelayMs()
       const typingStartedAt = Date.now()
       session.setTyping(true)
       try {
@@ -134,7 +136,7 @@ export default function ChatPage() {
         if (!mountedRef.current) {
           return
         }
-        const remainingDelay = TYPING_DELAY_MS - (Date.now() - typingStartedAt)
+        const remainingDelay = typingDelayMs - (Date.now() - typingStartedAt)
         if (remainingDelay > 0) {
           await new Promise((resolve) => setTimeout(resolve, remainingDelay))
         }
@@ -217,6 +219,7 @@ export default function ChatPage() {
         session={session}
         botName="Blackbeard"
         showReset={false}
+        onSettingsClick={onSettingsClick}
         onSendMessage={(message) => void sendTurn(message.text)}
         onSelectQuickReply={(reply) => void sendTurn(reply.label, reply.target)}
       />
