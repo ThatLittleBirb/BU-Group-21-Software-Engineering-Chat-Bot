@@ -19,6 +19,16 @@ describe('ChatBox component', () => {
     expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument()
   })
 
+  it('renders Settings when an onSettingsClick handler is provided', async () => {
+    const user = userEvent.setup()
+    const onSettingsClick = vi.fn()
+    render(<ChatBox onSettingsClick={onSettingsClick} />)
+
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+
+    expect(onSettingsClick).toHaveBeenCalledOnce()
+  })
+
   it('sends user messages via both Send button click and Enter key, ignoring whitespace', async () => {
     const user = userEvent.setup()
     const onSendMessage = vi.fn()

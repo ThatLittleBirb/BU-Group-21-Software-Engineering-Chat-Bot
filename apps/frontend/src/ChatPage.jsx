@@ -35,9 +35,10 @@ function getConversationId() {
 /**
  * Displays the transcript and coordinates its API-backed conversation state.
  *
+ * @param {{ onSettingsClick?: () => void }} [props] - Optional app settings navigation callback.
  * @returns {import('react').ReactNode} Chat page.
  */
-export default function ChatPage() {
+export default function ChatPage({ onSettingsClick } = {}) {
   const [session] = useState(() => new ChatSession({ isTyping: true }))
   const [conversationId, setConversationId] = useState('')
   const [busy, setBusy] = useState(true)
@@ -217,6 +218,7 @@ export default function ChatPage() {
         session={session}
         botName="Blackbeard"
         showReset={false}
+        onSettingsClick={onSettingsClick}
         onSendMessage={(message) => void sendTurn(message.text)}
         onSelectQuickReply={(reply) => void sendTurn(reply.label, reply.target)}
       />

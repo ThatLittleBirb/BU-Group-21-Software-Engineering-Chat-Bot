@@ -1,0 +1,56 @@
+.settings-page {
+  width: min(100% - 32px, 760px);
+  margin: 0 auto;
+  padding: 24px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--text-h);
+  text-align: left;
+  box-shadow: var(--shadow);
+}
+
+.settings-page__title {
+  margin-top: 0;
+  font-size: calc(32px * var(--app-font-scale, 1));
+}
+
+.settings-page__fieldset {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.settings-page__fieldset legend,
+.settings-page__option,
+.settings-page__back-link {
+  font-size: calc(16px * var(--app-font-scale, 1));
+}
+
+.settings-page__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.settings-page__option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.settings-page__back-link {
+  color: var(--text-h);
+}
+
+@media (max-width: 640px) {
+  .settings-page {
+    padding: 18px;
+    border-radius: 12px;
+  }
+}
