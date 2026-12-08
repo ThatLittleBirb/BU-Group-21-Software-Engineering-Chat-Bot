@@ -4,6 +4,13 @@
         "minConfidence": 0.80,
         "fallbackNode": "unknown_input"
     },
+    "greetings": [
+        "Ahoy, matey! Blackbeard here. What brings ye aboard?",
+        "Welcome aboard, sailor! Ask me anything about my life on the high seas.",
+        "Well met, matey. Pull up a chair and let's talk of ships and adventures!",
+        "Ahoy there! Edward Teach is my name, though most know me as Blackbeard. What would ye like to know?",
+        "Greetings, landlubber! The seas are full of stories. Which one shall I tell ye?"
+    ],
     "startNode": "welcome",
     "nodes": {
         "welcome": {
@@ -11,7 +18,7 @@
             "triggerPhrases": [
                 "hello", "hi blackbeard", "ahoy", "who are you",
                 "start", "hey", "good morning", "good afternoon",
-                "good evening", "yo"
+                "good evening", "yo", "hi"
             ],
             "messages": [
                 {

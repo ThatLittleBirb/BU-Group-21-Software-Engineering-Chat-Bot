@@ -63,6 +63,14 @@ if (!config.nodes[config.classifierConfig?.fallbackNode]) {
   throw new Error('blackbeard.json fallbackNode must reference a configured node')
 }
 
+if (
+  !Array.isArray(config.greetings) ||
+  config.greetings.length !== 5 ||
+  config.greetings.some((greeting) => typeof greeting !== 'string' || !greeting.trim())
+) {
+  throw new Error('blackbeard.json must define exactly five non-empty greetings')
+}
+
 /**
  * Error thrown when client chat input is invalid for the current conversation state.
  */
@@ -303,6 +311,46 @@ function saveMessage(conversationId, author, processingId, messageContent, nodeI
 }
 
 /**
+ * Creates a conversation and saves its initial greeting if it has no messages yet.
+ *
+ * @param {string} conversationId - Conversation to initialize.
+ * @returns {SerializedMessage | null} The new greeting, or `null` if already initialized.
+ */
+function ensureInitialGreeting(conversationId) {
+  const timestamp = new Date().toISOString()
+  run(
+    `INSERT OR IGNORE INTO conversations (id, current_node, created_at, updated_at)
+     VALUES (?, ?, ?, ?)`,
+    conversationId,
+    config.startNode,
+    timestamp,
+    timestamp
+  )
+
+  const firstMessage = get(
+    'SELECT id FROM messages WHERE conversation_id = ? LIMIT 1',
+    conversationId
+  )
+  if (firstMessage) {
+    return null
+  }
+
+  const greeting = config.greetings[Math.floor(Math.random() * config.greetings.length)]
+  return saveMessage(
+    conversationId,
+    'bot',
+    '0',
+    {
+      text: greeting,
+      attachments: [],
+      effects: [],
+      locationDiscover: ''
+    },
+    config.startNode
+  )
+}
+
+/**
  * Executes a callback inside a SQLite transaction, committing on success
  * and rolling back on error.
  *
@@ -338,15 +386,7 @@ export function sendMessage({ conversationId, message, targetNode }) {
   initializeSchema()
 
   return inTransaction(() => {
-    const timestamp = new Date().toISOString()
-    run(
-      `INSERT OR IGNORE INTO conversations (id, current_node, created_at, updated_at)
-       VALUES (?, ?, ?, ?)`,
-      conversationId,
-      config.startNode,
-      timestamp,
-      timestamp
-    )
+    const initialGreeting = ensureInitialGreeting(conversationId)
 
     const conversation = get(
       'SELECT current_node FROM conversations WHERE id = ?',
@@ -375,6 +415,7 @@ export function sendMessage({ conversationId, message, targetNode }) {
     const processingId = String(nextProcessingId)
 
     const messages = [
+      ...(initialGreeting ? [initialGreeting] : []),
       saveMessage(conversationId, 'client', processingId, {
         text: message,
         attachments: [],
@@ -424,25 +465,28 @@ export function sendMessage({ conversationId, message, targetNode }) {
 export function getMessages(conversationId) {
   initializeSchema()
 
-  const conversation = get(
-    'SELECT current_node FROM conversations WHERE id = ?',
-    conversationId
-  )
-  const nodeId = conversation?.current_node ?? config.startNode
+  return inTransaction(() => {
+    ensureInitialGreeting(conversationId)
+    const conversation = get(
+      'SELECT current_node FROM conversations WHERE id = ?',
+      conversationId
+    )
+    const nodeId = conversation?.current_node ?? config.startNode
 
-  const rows = all(
-    `SELECT id, conversation_id, author, timestamp_at, processing_id, message_content_json, node_id
-     FROM messages
-     WHERE conversation_id = ?
-     ORDER BY id ASC`,
-    conversationId
-  )
+    const rows = all(
+      `SELECT id, conversation_id, author, timestamp_at, processing_id, message_content_json, node_id
+       FROM messages
+       WHERE conversation_id = ?
+       ORDER BY id ASC`,
+      conversationId
+    )
 
-  return {
-    nodeId,
-    quickReplies: config.nodes[nodeId]?.quickReplies ?? [],
-    messages: rows.map(serializeMessage)
-  }
+    return {
+      nodeId,
+      quickReplies: config.nodes[nodeId]?.quickReplies ?? [],
+      messages: rows.map(serializeMessage)
+    }
+  })
 }
 
 /**
@@ -471,6 +515,7 @@ export function clearChat(conversationId) {
       new Date().toISOString(),
       conversationId
     )
+    ensureInitialGreeting(conversationId)
 
     return { conversationId, cleared: true }
   })

@@ -184,8 +184,14 @@ export default function ChatPage({ onSettingsClick } = {}) {
       if (!mountedRef.current) {
         return
       }
+      const history = await getConversation(conversationId)
+      if (!mountedRef.current) {
+        return
+      }
       session.reset()
-      session.setQuickReplies(initialQuickRepliesRef.current)
+      initialQuickRepliesRef.current = history.quickReplies
+      session.setQuickReplies(history.quickReplies)
+      history.messages.map(mapBackendMessage).forEach((message) => session.addMessage(message))
     } catch (requestError) {
       if (mountedRef.current) {
         setError(

@@ -128,6 +128,14 @@ describe('ChatPage', () => {
         })
       )
       .mockResolvedValueOnce(jsonResponse({ conversationId: 'stored-id', cleared: true }))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          conversationId: 'stored-id',
+          nodeId: 'welcome',
+          quickReplies: [welcomeReply],
+          messages: [backendMessage('bot', 'Fresh greeting')],
+        })
+      )
     vi.stubGlobal('fetch', fetch)
     sessionStorage.setItem('chat.conversationId', 'stored-id')
     const user = userEvent.setup()
@@ -139,11 +147,13 @@ describe('ChatPage', () => {
     await waitFor(() => {
       expect(screen.queryByText('Existing history')).not.toBeInTheDocument()
     })
+    expect(await screen.findByText('Fresh greeting')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: welcomeReply.label })).toBeInTheDocument()
     expect(fetch.mock.calls[1]).toEqual([
       '/api/clearchat?conversationId=stored-id',
       { method: 'DELETE' },
     ])
+    expect(fetch.mock.calls[2][0]).toBe('/api/getmessages?conversationId=stored-id')
   })
 
   it('shows recoverable load, send, and reset errors', async () => {

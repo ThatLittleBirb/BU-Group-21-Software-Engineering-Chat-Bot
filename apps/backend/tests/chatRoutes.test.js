@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import request from 'supertest'
+import { readFileSync } from 'node:fs'
 import app from '../src/app.js'
 import { closeDatabase, exec, initDatabase, run } from '../src/services/databaseService.js'
+
+const greetings = JSON.parse(
+  readFileSync(new URL('../blackbeard.json', import.meta.url), 'utf8')
+).greetings
 
 describe('chat API', () => {
   beforeEach(() => {
@@ -19,9 +24,9 @@ describe('chat API', () => {
 
     expect(sent.status).toBe(200)
     expect(sent.body.nodeId).toBe('welcome')
-    expect(sent.body.messages.map(({ author }) => author)).toEqual(['client', 'bot'])
-    expect(sent.body.messages[1].message_content.text).toBeTruthy()
-    expect(sent.body.messages[0]).toMatchObject({
+    expect(sent.body.messages.map(({ author }) => author)).toEqual(['bot', 'client', 'bot'])
+    expect(sent.body.messages[0].message_content.text).toBeTruthy()
+    expect(sent.body.messages[1]).toMatchObject({
       author: 'client',
       timestamp: {
         at: expect.any(String),
@@ -34,7 +39,9 @@ describe('chat API', () => {
         locationDiscover: ''
       }
     })
+    expect(sent.body.messages[0].timestamp.processing_id).toBe('0')
     expect(sent.body.messages[1].timestamp.processing_id).toBe('1')
+    expect(sent.body.messages[2].timestamp.processing_id).toBe('1')
     expect(sent.body.quickReplies).toEqual([
       { label: 'Tell me about your ship.', target: 'ask_ship' },
       { label: 'What happened to you?', target: 'what_happened' },
@@ -49,6 +56,21 @@ describe('chat API', () => {
     expect(history.body.quickReplies).toEqual(sent.body.quickReplies)
   })
 
+  it('creates one random greeting for a new conversation and keeps it in history', async () => {
+    const firstHistory = await request(app)
+      .get('/api/getmessages')
+      .query({ conversationId: 'new-conversation' })
+    const secondHistory = await request(app)
+      .get('/api/getmessages')
+      .query({ conversationId: 'new-conversation' })
+
+    expect(firstHistory.status).toBe(200)
+    expect(firstHistory.body.messages).toHaveLength(1)
+    expect(firstHistory.body.messages[0].author).toBe('bot')
+    expect(greetings).toContain(firstHistory.body.messages[0].message_content.text)
+    expect(secondHistory.body.messages).toEqual(firstHistory.body.messages)
+  })
+
   it('follows an available quick reply target and preserves message metadata', async () => {
     const sent = await request(app)
       .post('/api/sendmessage')
@@ -60,8 +82,8 @@ describe('chat API', () => {
 
     expect(sent.status).toBe(200)
     expect(sent.body.nodeId).toBe('ask_ship')
-    expect(sent.body.messages.map(({ author }) => author)).toEqual(['client', 'bot'])
-    expect(sent.body.messages[1].message_content.text).toBeTruthy()
+    expect(sent.body.messages.map(({ author }) => author)).toEqual(['bot', 'client', 'bot'])
+    expect(sent.body.messages[2].message_content.text).toBeTruthy()
     expect(sent.body.quickReplies[0].target).toBe('what_happened')
 
     const followup = await request(app)
@@ -92,7 +114,8 @@ describe('chat API', () => {
     const history = await request(app)
       .get('/api/getmessages')
       .query({ conversationId: 'conversation-1' })
-    expect(history.body.messages).toEqual([])
+    expect(history.body.messages).toHaveLength(1)
+    expect(history.body.messages[0].author).toBe('bot')
   })
 
   it('uses the configured fallback for an unrecognized message', async () => {
@@ -102,7 +125,7 @@ describe('chat API', () => {
 
     expect(sent.status).toBe(200)
     expect(sent.body.nodeId).toBe('unknown_input')
-    expect(sent.body.messages[1].message_content.text).toContain("I don't understand")
+    expect(sent.body.messages[2].message_content.text).toContain("I don't understand")
   })
 
   it('clears only the selected chat and resets it to the start node', async () => {
@@ -122,12 +145,13 @@ describe('chat API', () => {
     const clearedHistory = await request(app)
       .get('/api/getmessages')
       .query({ conversationId: 'conversation-1' })
-    expect(clearedHistory.body.messages).toEqual([])
+    expect(clearedHistory.body.messages).toHaveLength(1)
+    expect(clearedHistory.body.messages[0].author).toBe('bot')
 
     const retainedHistory = await request(app)
       .get('/api/getmessages')
       .query({ conversationId: 'conversation-2' })
-    expect(retainedHistory.body.messages).toHaveLength(2)
+    expect(retainedHistory.body.messages).toHaveLength(3)
 
     const quickReplyAfterClear = await request(app)
       .post('/api/sendmessage')
