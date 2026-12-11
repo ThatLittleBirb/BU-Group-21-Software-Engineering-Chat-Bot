@@ -1,21 +1,25 @@
 /**
- * @fileoverview Animated Blackbeard mascot component with fast random eye blinking.
+ * @fileoverview Animated Blackbeard mascot component with fast random eye blinking and looking left.
  */
 
 import { useEffect, useState } from 'react'
+import eyesLeftImg from './assets/blackbeard/blackbeard_eyes_left.png'
 import eyesClosedImg from './assets/blackbeard/eyes_closed.png'
 import eyesHalfOpenImg from './assets/blackbeard/eyes_half_open.png'
 import eyesOpenImg from './assets/blackbeard/eyes_open.png'
 import {
   CLOSED_DURATION_MS,
   HALF_OPEN_DURATION_MS,
+  LOOK_LEFT_DURATION_MS,
   getRandomBlinkDelayMs,
+  shouldLookLeft,
 } from './chatbox/utils/blackbeardBlink.js'
 
 const BLACKBEARD_FRAMES = {
   open: eyesOpenImg,
   half: eyesHalfOpenImg,
   closed: eyesClosedImg,
+  left: eyesLeftImg,
 }
 
 /**
@@ -31,7 +35,7 @@ export default function BlackbeardMascot({
 
   useEffect(() => {
     if (typeof Image !== 'undefined') {
-      for (const src of [eyesHalfOpenImg, eyesClosedImg]) {
+      for (const src of [eyesHalfOpenImg, eyesClosedImg, eyesLeftImg]) {
         const img = new Image()
         img.src = src
       }
@@ -58,8 +62,17 @@ export default function BlackbeardMascot({
       timeouts.add(id)
     }
 
-    const scheduleNextBlink = () => {
+    const scheduleNextAction = () => {
       scheduleTimeout(() => {
+        if (shouldLookLeft()) {
+          setEyeState('left')
+          scheduleTimeout(() => {
+            setEyeState('open')
+            scheduleNextAction()
+          }, LOOK_LEFT_DURATION_MS)
+          return
+        }
+
         setEyeState('half')
         scheduleTimeout(() => {
           setEyeState('closed')
@@ -67,14 +80,14 @@ export default function BlackbeardMascot({
             setEyeState('half')
             scheduleTimeout(() => {
               setEyeState('open')
-              scheduleNextBlink()
+              scheduleNextAction()
             }, HALF_OPEN_DURATION_MS)
           }, CLOSED_DURATION_MS)
         }, HALF_OPEN_DURATION_MS)
       }, getRandomBlinkDelayMs())
     }
 
-    scheduleNextBlink()
+    scheduleNextAction()
 
     return () => {
       cancelled = true
