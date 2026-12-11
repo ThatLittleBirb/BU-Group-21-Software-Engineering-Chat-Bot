@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import ChatBox from './ChatBox.jsx'
 import ChatSession from './chatbox/models/ChatSession.js'
 import getRandomTypingDelayMs from './chatbox/utils/typingDelay.js'
-import blackbeardImg from './assets/blackbeard.png'
+import BlackbeardMascot from './BlackbeardMascot.jsx'
 import './ChatPage.css'
 import {
   clearConversation,
@@ -225,11 +225,7 @@ export default function ChatPage({ onSettingsClick } = {}) {
       ) : null}
       <div className="chat-layout">
         <div className="chat-layout__mascot" aria-hidden="true">
-          <img
-            src={blackbeardImg}
-            alt=""
-            className="chat-layout__mascot-img"
-          />
+          <BlackbeardMascot />
         </div>
         <div className="chat-layout__main">
           <ChatBox
