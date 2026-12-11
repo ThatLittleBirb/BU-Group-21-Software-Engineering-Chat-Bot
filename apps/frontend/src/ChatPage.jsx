@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import ChatBox from './ChatBox.jsx'
 import ChatSession from './chatbox/models/ChatSession.js'
 import getRandomTypingDelayMs from './chatbox/utils/typingDelay.js'
+import blackbeardImg from './assets/blackbeard.png'
+import './ChatPage.css'
 import {
   clearConversation,
   getConversation,
@@ -209,10 +211,10 @@ export default function ChatPage({ onSettingsClick } = {}) {
   }, [conversationId, session])
 
   return (
-    <div>
-      <h1>Chat</h1>
+    <div className="chat-page">
+      <h1 className="chat-page__title">Chat</h1>
       {error ? (
-        <div role="alert">
+        <div role="alert" className="chat-page__error">
           <p>{error}</p>
           {!conversationId ? (
             <button type="button" onClick={loadConversation} disabled={busy}>
@@ -221,21 +223,33 @@ export default function ChatPage({ onSettingsClick } = {}) {
           ) : null}
         </div>
       ) : null}
-      <ChatBox
-        session={session}
-        botName="Blackbeard"
-        showReset={false}
-        onSettingsClick={onSettingsClick}
-        onSendMessage={(message) => void sendTurn(message.text)}
-        onSelectQuickReply={(reply) => void sendTurn(reply.label, reply.target)}
-      />
-      <button
-        type="button"
-        onClick={() => void handleReset()}
-        disabled={busy || !conversationId}
-      >
-        Reset conversation
-      </button>
+      <div className="chat-layout">
+        <div className="chat-layout__mascot" aria-hidden="true">
+          <img
+            src={blackbeardImg}
+            alt=""
+            className="chat-layout__mascot-img"
+          />
+        </div>
+        <div className="chat-layout__main">
+          <ChatBox
+            session={session}
+            botName="Blackbeard"
+            showReset={false}
+            onSettingsClick={onSettingsClick}
+            onSendMessage={(message) => void sendTurn(message.text)}
+            onSelectQuickReply={(reply) => void sendTurn(reply.label, reply.target)}
+          />
+          <button
+            type="button"
+            className="chat-page__reset-btn"
+            onClick={() => void handleReset()}
+            disabled={busy || !conversationId}
+          >
+            Reset conversation
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

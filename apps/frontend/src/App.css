@@ -1,6 +1,9 @@
 .app-shell {
   --app-font-scale: 1;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }
 
 .app-shell[data-font-size="large"] {
