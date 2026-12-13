@@ -1,10 +1,12 @@
 .chat-page {
   width: 100%;
-  flex: 1;
+  height: 100svh;
+  max-height: 100svh;
+  min-height: 0;
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: clamp(8px, 1.5svh, 24px) clamp(16px, 3vw, 56px) 0;
+  padding: clamp(10px, 1.5svh, 20px) clamp(16px, 2.5vw, 48px) 0;
   box-sizing: border-box;
   overflow: hidden;
   position: relative;
@@ -37,14 +39,15 @@
 .chat-layout {
   width: 100%;
   flex: 1;
+  min-height: 0;
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   justify-content: space-between;
-  gap: clamp(8px, 2vw, 32px);
+  gap: clamp(8px, 1.5vw, 24px);
 }
 
 .chat-layout__mascot {
-  flex: 0 0 32vw;
+  flex: 0 0 28vw;
   align-self: stretch;
   position: relative;
   pointer-events: none;
@@ -53,10 +56,10 @@
 
 .chat-layout__mascot-img {
   position: absolute;
-  bottom: -28svh;
+  bottom: 0;
   left: 46%;
-  transform: translateX(-50%);
-  height: min(115svh, 58vw);
+  transform: translate(-50%, 24%);
+  height: min(102svh, 50vw);
   width: auto;
   max-width: none;
   display: block;
@@ -67,12 +70,13 @@
 .chat-layout__main {
   flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: clamp(8px, 1svh, 14px);
-  padding-bottom: clamp(14px, 2.5svh, 36px);
+  gap: 8px;
+  padding-bottom: clamp(10px, 1.5svh, 20px);
   position: relative;
   z-index: 1;
 }
@@ -81,8 +85,9 @@
 .chat-layout__main .chatbox {
   width: 100%;
   max-width: none;
-  height: 78svh;
-  min-height: 460px;
+  flex: 1 1 0;
+  height: 0;
+  min-height: 0;
   margin: 0;
   background: transparent;
   color: #2c1b0e;
@@ -92,11 +97,11 @@
   overflow: visible;
   border-image-source: url('./assets/scroll-9slice.png');
   border-image-slice: 222 256 240 256 fill;
-  border-image-width: clamp(64px, 6.2vw, 130px) clamp(74px, 7.2vw, 150px)
-    clamp(68px, 6.8vw, 140px) clamp(74px, 7.2vw, 150px);
+  border-image-width: clamp(48px, 4.5vw, 84px) clamp(56px, 5.2vw, 96px)
+    clamp(52px, 4.8vw, 90px) clamp(56px, 5.2vw, 96px);
   border-image-repeat: stretch;
-  padding: clamp(40px, 4.2vw, 84px) clamp(48px, 4.8vw, 96px)
-    clamp(44px, 4.5vw, 90px) clamp(48px, 4.8vw, 96px);
+  padding: clamp(32px, 3vw, 56px) clamp(38px, 3.5vw, 64px)
+    clamp(34px, 3.2vw, 60px) clamp(38px, 3.5vw, 64px);
   filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.5));
 }
 
@@ -108,7 +113,7 @@
 
 .chat-layout__main .chatbox__title {
   color: #2b180a;
-  font-size: calc(clamp(20px, 1.6vw, 34px) * var(--app-font-scale, 1));
+  font-size: calc(clamp(18px, 1.35vw, 24px) * var(--app-font-scale, 1));
   letter-spacing: 0.4px;
 }
 
@@ -116,8 +121,8 @@
   background: linear-gradient(180deg, #6b4226 0%, #4b2b15 100%);
   color: #f7e6c4;
   border: 1px solid #2e1809;
-  font-size: calc(clamp(14px, 1.05vw, 22px) * var(--app-font-scale, 1));
-  padding: 7px 16px;
+  font-size: calc(clamp(13px, 0.95vw, 16px) * var(--app-font-scale, 1));
+  padding: 6px 14px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
 }
 
@@ -127,19 +132,19 @@
 }
 
 .chat-layout__main .chatbox__transcript {
-  padding: clamp(14px, 1.4vw, 28px) clamp(12px, 1.2vw, 24px);
-  gap: clamp(14px, 1.3vw, 24px);
+  padding: clamp(12px, 1.1vw, 20px) clamp(10px, 1vw, 18px);
+  gap: clamp(12px, 1vw, 18px);
   scrollbar-color: rgba(116, 76, 38, 0.55) transparent;
 }
 
 .chat-layout__main .chatbox__empty {
   color: #4f351e;
-  font-size: calc(clamp(17px, 1.3vw, 26px) * var(--app-font-scale, 1));
+  font-size: calc(clamp(15px, 1.1vw, 19px) * var(--app-font-scale, 1));
 }
 
 .chat-layout__main .chatbox__message-meta {
   color: #5c3f24;
-  font-size: calc(clamp(12px, 0.9vw, 18px) * var(--app-font-scale, 1));
+  font-size: calc(clamp(11px, 0.8vw, 14px) * var(--app-font-scale, 1));
 }
 
 .chat-layout__main .chatbox__sender {
@@ -150,7 +155,7 @@
   background: rgba(248, 234, 202, 0.84);
   border: 1px solid rgba(124, 84, 42, 0.48);
   color: #2a180a;
-  padding: clamp(12px, 1.1vw, 22px) clamp(16px, 1.4vw, 28px);
+  padding: clamp(10px, 0.9vw, 14px) clamp(14px, 1.15vw, 20px);
   border-radius: 14px;
   box-shadow: 0 2px 6px rgba(68, 40, 14, 0.12);
 }
@@ -162,7 +167,7 @@
 }
 
 .chat-layout__main .chatbox__text {
-  font-size: calc(clamp(17px, 1.25vw, 26px) * var(--app-font-scale, 1));
+  font-size: calc(clamp(15px, 1.05vw, 18px) * var(--app-font-scale, 1));
   line-height: 1.45;
 }
 
@@ -170,22 +175,22 @@
   background: rgba(248, 234, 202, 0.84);
   border: 1px solid rgba(124, 84, 42, 0.45);
   color: #4b3119;
-  font-size: calc(clamp(14px, 1.05vw, 22px) * var(--app-font-scale, 1));
+  font-size: calc(clamp(13px, 0.95vw, 16px) * var(--app-font-scale, 1));
 }
 
 .chat-layout__main .chatbox__quick-replies {
   background: transparent;
   border-top: none;
-  padding: 8px 14px 10px;
-  gap: clamp(10px, 1vw, 20px);
+  padding: 6px 12px 8px;
+  gap: clamp(8px, 0.8vw, 14px);
   justify-content: center;
 }
 
 .chat-layout__main .chatbox__quick-reply-btn {
-  flex: 1 1 160px;
+  flex: 1 1 150px;
   border-radius: 10px;
-  padding: clamp(10px, 0.9vw, 18px) clamp(14px, 1.2vw, 24px);
-  font-size: calc(clamp(15px, 1.1vw, 23px) * var(--app-font-scale, 1));
+  padding: clamp(8px, 0.7vw, 12px) clamp(12px, 1vw, 18px);
+  font-size: calc(clamp(13px, 0.95vw, 16px) * var(--app-font-scale, 1));
   color: #f8e9cb;
   background: linear-gradient(180deg, #6e4427 0%, #4b2b15 60%, #3a1f0e 100%);
   border: 2px solid #2b1608;
@@ -204,16 +209,16 @@
 .chat-layout__main .chatbox__composer {
   background: transparent;
   border-top: none;
-  padding: 8px 14px 4px;
-  gap: 12px;
+  padding: 6px 12px 4px;
+  gap: 10px;
 }
 
 .chat-layout__main .chatbox__input {
   background: rgba(252, 243, 222, 0.9);
   border: 2px solid rgba(133, 91, 48, 0.65);
   color: #2a180a;
-  font-size: calc(clamp(16px, 1.2vw, 24px) * var(--app-font-scale, 1));
-  padding: clamp(10px, 0.9vw, 18px) clamp(14px, 1.2vw, 24px);
+  font-size: calc(clamp(14px, 1vw, 17px) * var(--app-font-scale, 1));
+  padding: clamp(8px, 0.7vw, 12px) clamp(12px, 1vw, 18px);
   border-radius: 10px;
   box-shadow: inset 0 2px 4px rgba(82, 50, 20, 0.14);
 }
@@ -232,8 +237,8 @@
   background: linear-gradient(180deg, #9c3322 0%, #732014 100%);
   border: 2px solid #451109;
   color: #fcebd2;
-  font-size: calc(clamp(16px, 1.2vw, 24px) * var(--app-font-scale, 1));
-  padding: clamp(10px, 0.9vw, 18px) clamp(20px, 1.6vw, 34px);
+  font-size: calc(clamp(14px, 1vw, 17px) * var(--app-font-scale, 1));
+  padding: clamp(8px, 0.7vw, 12px) clamp(16px, 1.3vw, 24px);
   border-radius: 10px;
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
@@ -246,10 +251,10 @@
 
 .chat-page__reset-btn {
   align-self: flex-end;
-  margin-right: clamp(32px, 4vw, 80px);
+  margin-right: clamp(24px, 3vw, 60px);
   font-family: var(--sans);
-  font-size: calc(clamp(13px, 1vw, 20px) * var(--app-font-scale, 1));
-  padding: 7px 16px;
+  font-size: calc(clamp(12px, 0.85vw, 15px) * var(--app-font-scale, 1));
+  padding: 6px 14px;
   border-radius: 8px;
   border: 1px solid #2b1608;
   background: linear-gradient(180deg, #6b4226 0%, #4a2a14 100%);
@@ -269,6 +274,9 @@
 
 @media (max-width: 860px) {
   .chat-page {
+    height: auto;
+    max-height: none;
+    min-height: 100svh;
     padding: 8px 8px 16px;
     justify-content: flex-start;
     overflow-y: auto;
