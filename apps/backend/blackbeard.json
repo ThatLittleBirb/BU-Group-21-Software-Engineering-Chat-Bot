@@ -62,6 +62,77 @@
                 }
             ]
         },
+        "ask_rum": {
+            "intent": "ask_rum",
+            "triggerPhrases": [
+                "do you drink rum",
+                "what is your favourite drink",
+                "do pirates drink rum",
+                "do you get drunk",
+                "do you like alcohol",
+                "what do you drink",
+                "is rum good",
+                "what is your favorite drink"
+            ],
+            "messages": [
+                {
+                    "text": "Rum! The cure for cold nights, bad moods, and dull company. Do I overindulge? Mind yer own business and pass the bottle!",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/8P8u3gh2OJqog/giphy.gif",
+                            "alt": "Shocked pirate wondering where the rum went"
+                        }
+                    ],
+                    "effects": [
+                        "drunk_sway"
+                    ],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "A splash of rum keeps the crew cheerful and the stories tall. Though I keep my head clear in a fight—nothing ruins a raid faster than a captain tripping over his own boots.",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/8P8u3gh2OJqog/giphy.gif",
+                            "alt": "Shocked pirate wondering where the rum went"
+                        }
+                    ],
+                    "effects": [
+                        "drunk_sway"
+                    ],
+                    "locationDiscover": ""
+                },
+                {
+                    "text": "Rum, wine, ale—if it's in the hold of a prize ship, it's coming aboard mine. A pirate's gotta stay hydrated, matey!",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/8P8u3gh2OJqog/giphy.gif",
+                            "alt": "Shocked pirate wondering where the rum went"
+                        }
+                    ],
+                    "effects": [
+                        "drunk_sway"
+                    ],
+                    "locationDiscover": ""
+                }
+            ],
+            "quickReplies": [
+                {
+                    "label": "What do you eat at sea?",
+                    "target": "ask_pirate_food"
+                },
+                {
+                    "label": "Tell me about your crew",
+                    "target": "ask_crew"
+                },
+                {
+                    "label": "Can you sing?",
+                    "target": "ask_favorite_song"
+                }
+            ]
+        },
         "ask_ship": {
             "intent": "ask_ship",
             "triggerPhrases": [
@@ -860,77 +931,6 @@
                 }
             ]
         },
-        "ask_rum": {
-            "intent": "ask_rum",
-            "triggerPhrases": [
-                "do you drink rum",
-                "what is your favourite drink",
-                "do pirates drink rum",
-                "do you get drunk",
-                "do you like alcohol",
-                "what do you drink",
-                "is rum good",
-                "what is your favorite drink"
-            ],
-            "messages": [
-                {
-                    "text": "Rum! The cure for cold nights, bad moods, and dull company. Do I overindulge? Mind yer own business and pass the bottle!",
-                    "attachments": [
-                        {
-                            "type": "img",
-                            "url": "https://media.giphy.com/media/8P8u3gh2OJqog/giphy.gif",
-                            "alt": "Shocked pirate wondering where the rum went"
-                        }
-                    ],
-                    "effects": [
-                        "drunk_sway"
-                    ],
-                    "locationDiscover": ""
-                },
-                {
-                    "text": "A splash of rum keeps the crew cheerful and the stories tall. Though I keep my head clear in a fight—nothing ruins a raid faster than a captain tripping over his own boots.",
-                    "attachments": [
-                        {
-                            "type": "img",
-                            "url": "https://media.giphy.com/media/8P8u3gh2OJqog/giphy.gif",
-                            "alt": "Shocked pirate wondering where the rum went"
-                        }
-                    ],
-                    "effects": [
-                        "drunk_sway"
-                    ],
-                    "locationDiscover": ""
-                },
-                {
-                    "text": "Rum, wine, ale—if it's in the hold of a prize ship, it's coming aboard mine. A pirate's gotta stay hydrated, matey!",
-                    "attachments": [
-                        {
-                            "type": "img",
-                            "url": "https://media.giphy.com/media/8P8u3gh2OJqog/giphy.gif",
-                            "alt": "Shocked pirate wondering where the rum went"
-                        }
-                    ],
-                    "effects": [
-                        "drunk_sway"
-                    ],
-                    "locationDiscover": ""
-                }
-            ],
-            "quickReplies": [
-                {
-                    "label": "What do you eat at sea?",
-                    "target": "ask_pirate_food"
-                },
-                {
-                    "label": "Tell me about your crew",
-                    "target": "ask_crew"
-                },
-                {
-                    "label": "Can you sing?",
-                    "target": "ask_favorite_song"
-                }
-            ]
-        },
         "ask_navy": {
             "intent": "ask_navy",
             "triggerPhrases": [
@@ -1042,19 +1042,19 @@
             ],
             "messages": [
                 {
-                    "text": "My crew's my family, matey—loud, greedy, and constantly borrowing my things. And the sea? A jealous mistress who hates sharing.",
+                    "text": "My crew's my family, matey—loud, cheeky, and constantly borrowing my hats without asking! And the open sea is where my heart truly belongs.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Rumour says I've got a wife in every port. Sailors love gossip more than rum, and I'm certainly not giving ye a straight answer!",
+                    "text": "Stories say I've got a cosy cottage in every port, though sailors do love tall tales! Truth is, my real home is right here on the deck of my ship.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Home is wherever I drop the anchor. A quiet cottage ashore sounds lovely for about twenty minutes—then I'd be itching to steal a boat.",
+                    "text": "Home is wherever I drop the anchor. A quiet cottage ashore sounds lovely for about twenty minutes—then I'd be itching to hoist the sails and chase a new adventure!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""

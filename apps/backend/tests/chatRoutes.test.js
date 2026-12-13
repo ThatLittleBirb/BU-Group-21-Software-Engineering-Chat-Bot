@@ -257,7 +257,7 @@ describe('chat API', () => {
     const targets = second.body.quickReplies.map((r) => r.target)
     expect(targets).not.toContain('ask_ship')
     expect(targets).toHaveLength(3)
-    expect(targets).toEqual(['ask_reputation', 'where_did_you_sail', 'ask_favorite_song'])
+    expect(targets).toEqual(['ask_reputation', 'where_did_you_sail', 'ask_rum'])
 
     const history = await request(app)
       .get('/api/getmessages')
