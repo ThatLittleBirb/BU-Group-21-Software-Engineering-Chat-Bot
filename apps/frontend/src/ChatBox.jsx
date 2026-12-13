@@ -72,6 +72,15 @@ export default class ChatBox extends Component {
     /** @type {import('react').RefObject<HTMLDivElement | null>} */
     this.transcriptEndRef = createRef()
 
+    /** @type {import('react').RefObject<HTMLInputElement | null>} */
+    this.inputRef = createRef()
+
+    /** @type {import('react').RefObject<HTMLFormElement | null>} */
+    this.composerRef = createRef()
+
+    /** @type {boolean} */
+    this.shouldRestoreInputFocus = false
+
     /** @type {ChatBoxState} */
     this.state = {
       draftText: '',
@@ -94,6 +103,26 @@ export default class ChatBox extends Component {
    */
   componentDidMount() {
     this.unsubscribeSession = this.session.subscribe(this.handleSessionUpdate)
+  }
+
+  /**
+   * Captures whether focus was inside the composer before `isTyping` disables the input.
+   *
+   * @param {ChatBoxProps} _prevProps - Previous component props.
+   * @param {ChatBoxState} prevState - Previous component state.
+   * @returns {null} No snapshot value needed.
+   */
+  getSnapshotBeforeUpdate(_prevProps, prevState) {
+    if (!prevState.isTyping && this.state.isTyping && typeof document !== 'undefined') {
+      const active = document.activeElement
+      if (
+        active === this.inputRef.current ||
+        (this.composerRef.current && this.composerRef.current.contains(active))
+      ) {
+        this.shouldRestoreInputFocus = true
+      }
+    }
+    return null
   }
 
   /**
@@ -136,6 +165,15 @@ export default class ChatBox extends Component {
       this.state.isTyping !== prevState.isTyping
     ) {
       this.scrollToBottom()
+    }
+
+    if (prevState.isTyping && !this.state.isTyping && this.shouldRestoreInputFocus) {
+      this.shouldRestoreInputFocus = false
+      const active = typeof document !== 'undefined' ? document.activeElement : null
+      const focusWasLost = !active || active === document.body || active === document.documentElement
+      if (focusWasLost && this.inputRef.current && !this.inputRef.current.disabled) {
+        this.inputRef.current.focus({ preventScroll: true })
+      }
     }
   }
 
@@ -249,6 +287,10 @@ export default class ChatBox extends Component {
   handleQuickReplySelect(reply) {
     if (this.state.isTyping) {
       return
+    }
+
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      this.shouldRestoreInputFocus = true
     }
 
     const result = this.session.selectQuickReply(reply)
@@ -374,8 +416,9 @@ export default class ChatBox extends Component {
           onSelect={this.handleQuickReplySelect}
         />
 
-        <form className="chatbox__composer" onSubmit={this.handleSubmit}>
+        <form ref={this.composerRef} className="chatbox__composer" onSubmit={this.handleSubmit}>
           <input
+            ref={this.inputRef}
             type="text"
             className="chatbox__input"
             value={draftText}

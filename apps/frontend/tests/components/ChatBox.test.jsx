@@ -146,6 +146,43 @@ describe('ChatBox component', () => {
     expect(onLocationDiscover).toHaveBeenCalledWith('ocracoke_inlet', expect.any(Object))
   })
 
+  it('restores keyboard focus to the message input after typing completes', async () => {
+    const user = userEvent.setup()
+    const chatRef = createRef()
+    const { rerender } = render(<ChatBox ref={chatRef} isTyping={false} />)
+
+    const input = screen.getByLabelText('Message input')
+    await user.click(input)
+    expect(input).toHaveFocus()
+
+    rerender(<ChatBox ref={chatRef} isTyping={true} />)
+    expect(input).toBeDisabled()
+
+    rerender(<ChatBox ref={chatRef} isTyping={false} />)
+    expect(input).toBeEnabled()
+    expect(input).toHaveFocus()
+  })
+
+  it('does not steal focus if the user moved focus elsewhere while typing', async () => {
+    const user = userEvent.setup()
+    const chatRef = createRef()
+    const { rerender } = render(
+      <ChatBox ref={chatRef} isTyping={false} onSettingsClick={vi.fn()} />
+    )
+
+    const input = screen.getByLabelText('Message input')
+    await user.click(input)
+    expect(input).toHaveFocus()
+
+    rerender(<ChatBox ref={chatRef} isTyping={true} onSettingsClick={vi.fn()} />)
+    const settingsBtn = screen.getByRole('button', { name: 'Settings' })
+    await user.click(settingsBtn)
+    expect(settingsBtn).toHaveFocus()
+
+    rerender(<ChatBox ref={chatRef} isTyping={false} onSettingsClick={vi.fn()} />)
+    expect(settingsBtn).toHaveFocus()
+  })
+
   it('re-exports all public OOP models, registries, and React class components from barrel index', async () => {
     const barrel = await import('../../src/chatbox/index.js')
     expect(barrel.ChatBox).toBe(ChatBox)
