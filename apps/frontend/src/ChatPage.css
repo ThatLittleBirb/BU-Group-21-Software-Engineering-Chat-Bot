@@ -81,6 +81,39 @@
   z-index: 1;
 }
 
+.chat-layout__scroll-stage {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.chat-layout__scroll-wrapper {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  will-change: clip-path, filter, transform, opacity;
+}
+
+.chat-layout__scroll-wrapper--burning {
+  pointer-events: none;
+  animation:
+    chat-scroll-burn-down 1.45s cubic-bezier(0.32, 0.04, 0.58, 1) forwards,
+    chat-scroll-heat-tremble 0.16s ease-in-out infinite;
+}
+
+.chat-layout__scroll-wrapper--unfurling {
+  transform-origin: center top;
+  animation: chat-scroll-unfurl 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* 9-slice parchment scroll styling for the chatbox */
 .chat-layout__main .chatbox {
   width: 100%;
@@ -272,6 +305,17 @@
   cursor: not-allowed;
 }
 
+.chat-page__reset-btn--burning,
+.chat-page__reset-btn--burning:disabled {
+  opacity: 0.95;
+  border-color: #ff9d2e;
+  background: linear-gradient(180deg, #b83b12 0%, #6e1a08 100%);
+  color: #fff2cc;
+  box-shadow:
+    0 0 14px rgba(255, 115, 24, 0.75),
+    0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
 @media (max-width: 860px) {
   .chat-page {
     height: auto;
@@ -311,6 +355,12 @@
     width: 100%;
     padding-bottom: 12px;
     z-index: 1;
+  }
+
+  .chat-layout__scroll-stage,
+  .chat-layout__scroll-wrapper {
+    flex: 0 0 auto;
+    height: auto;
   }
 
   .chat-layout__main .chatbox {
@@ -462,17 +512,416 @@
   }
 }
 
+/* Reset conversation scroll fire & burn-down animation */
+.chat-scroll-fire {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+
+.chat-scroll-fire__ambient-glow {
+  position: absolute;
+  inset: -4% -3%;
+  border-radius: 24px;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 138, 36, 0.34) 0%,
+    rgba(232, 66, 12, 0.22) 45%,
+    rgba(120, 20, 4, 0) 76%
+  );
+  animation: chat-fire-ambient 1.45s ease-in-out forwards;
+}
+
+.chat-scroll-fire__front {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 0%;
+  height: 0;
+  animation: chat-fire-front-sweep 1.45s cubic-bezier(0.32, 0.04, 0.58, 1) forwards;
+}
+
+.chat-scroll-fire__scorch {
+  position: absolute;
+  left: -1%;
+  right: -1%;
+  top: -8px;
+  height: 54px;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 9, 4, 0.92) 0%,
+    rgba(56, 20, 6, 0.72) 34%,
+    rgba(120, 44, 10, 0.28) 70%,
+    rgba(120, 44, 10, 0) 100%
+  );
+  filter: blur(4px);
+  border-radius: 40%;
+}
+
+.chat-scroll-fire__ember-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -7px;
+  height: 15px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 84, 12, 0.3) 0%,
+    #ff8c1a 10%,
+    #fff4b8 30%,
+    #ffaa22 50%,
+    #fff4b8 72%,
+    #ff7b14 90%,
+    rgba(255, 84, 12, 0.3) 100%
+  );
+  box-shadow:
+    0 0 14px 4px rgba(255, 136, 24, 0.95),
+    0 0 32px 10px rgba(235, 58, 8, 0.75);
+  filter: blur(1.2px);
+}
+
+.chat-scroll-fire__flames {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 0;
+}
+
+.chat-scroll-fire__flame {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  transform-origin: center bottom;
+  border-radius: 50% 50% 38% 38% / 68% 68% 32% 32%;
+  background: radial-gradient(
+    ellipse at 50% 82%,
+    #fffbd1 0%,
+    #ffd147 26%,
+    #ff7714 58%,
+    rgba(208, 34, 4, 0.72) 82%,
+    rgba(140, 12, 0, 0) 100%
+  );
+  filter: blur(1.5px) drop-shadow(0 -6px 14px rgba(255, 96, 18, 0.8));
+  mix-blend-mode: screen;
+  animation-name: chat-flame-flicker;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.chat-scroll-fire__flame::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 4%;
+  height: 62%;
+  border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%;
+  background: radial-gradient(
+    ellipse at 50% 85%,
+    #ffffff 0%,
+    #fff099 42%,
+    rgba(255, 162, 24, 0) 100%
+  );
+  opacity: 0.92;
+}
+
+.chat-scroll-fire__smoke-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 0;
+}
+
+.chat-scroll-fire__smoke {
+  position: absolute;
+  bottom: 0;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    circle at center,
+    rgba(36, 26, 20, 0.56) 0%,
+    rgba(52, 38, 30, 0.28) 48%,
+    rgba(52, 38, 30, 0) 75%
+  );
+  filter: blur(8px);
+  opacity: 0;
+  animation: chat-smoke-billow 1.15s ease-out infinite;
+}
+
+.chat-scroll-fire__particles {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.chat-scroll-fire__particle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: chat-ember-rise 1.05s ease-out forwards;
+}
+
+.chat-scroll-fire__particle--ember {
+  background: radial-gradient(circle, #fff8c4 0%, #ff991f 55%, #e63900 100%);
+  box-shadow: 0 0 8px 2px rgba(255, 128, 20, 0.9);
+}
+
+.chat-scroll-fire__particle--ash {
+  background: linear-gradient(135deg, #3c2a21 0%, #160e0a 100%);
+  border-radius: 35% 65% 55% 45%;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes chat-scroll-burn-down {
+  0% {
+    clip-path: polygon(
+      0% 0%,
+      14% 0%,
+      28% 0%,
+      42% 0%,
+      57% 0%,
+      71% 0%,
+      86% 0%,
+      100% 0%,
+      100% 100%,
+      0% 100%
+    );
+    filter: none;
+    opacity: 1;
+  }
+
+  18% {
+    clip-path: polygon(
+      0% 14%,
+      14% 8%,
+      28% 17%,
+      42% 10%,
+      57% 18%,
+      71% 9%,
+      86% 16%,
+      100% 11%,
+      100% 100%,
+      0% 100%
+    );
+    filter: sepia(0.28) saturate(1.45) brightness(1.04)
+      drop-shadow(0 0 18px rgba(255, 118, 24, 0.65));
+    opacity: 1;
+  }
+
+  48% {
+    clip-path: polygon(
+      0% 47%,
+      14% 40%,
+      28% 52%,
+      42% 43%,
+      57% 53%,
+      71% 42%,
+      86% 50%,
+      100% 44%,
+      100% 100%,
+      0% 100%
+    );
+    filter: sepia(0.62) saturate(1.75) contrast(1.18) brightness(0.84)
+      drop-shadow(0 0 24px rgba(255, 86, 12, 0.8));
+    opacity: 1;
+  }
+
+  78% {
+    clip-path: polygon(
+      0% 80%,
+      14% 73%,
+      28% 84%,
+      42% 76%,
+      57% 86%,
+      71% 75%,
+      86% 82%,
+      100% 77%,
+      100% 100%,
+      0% 100%
+    );
+    filter: sepia(0.88) saturate(1.9) contrast(1.32) brightness(0.62)
+      drop-shadow(0 0 26px rgba(235, 58, 8, 0.85));
+    opacity: 0.96;
+  }
+
+  96% {
+    clip-path: polygon(
+      0% 99%,
+      14% 96%,
+      28% 100%,
+      42% 97%,
+      57% 100%,
+      71% 96%,
+      86% 99%,
+      100% 98%,
+      100% 100%,
+      0% 100%
+    );
+    filter: sepia(1) contrast(1.45) brightness(0.35);
+    opacity: 0.5;
+  }
+
+  100% {
+    clip-path: polygon(
+      0% 100%,
+      14% 100%,
+      28% 100%,
+      42% 100%,
+      57% 100%,
+      71% 100%,
+      86% 100%,
+      100% 100%,
+      100% 100%,
+      0% 100%
+    );
+    filter: sepia(1) contrast(1.5) brightness(0.25);
+    opacity: 0;
+  }
+}
+
+@keyframes chat-scroll-heat-tremble {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-1.5px, 0.5px, 0);
+  }
+  50% {
+    transform: translate3d(1.5px, -0.5px, 0);
+  }
+  75% {
+    transform: translate3d(-1px, -0.5px, 0);
+  }
+}
+
+@keyframes chat-scroll-unfurl {
+  0% {
+    clip-path: inset(0% 0% 100% 0%);
+    opacity: 0.35;
+    transform: translateY(-10px) scaleY(0.94);
+  }
+  100% {
+    clip-path: inset(0% 0% 0% 0%);
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+@keyframes chat-fire-front-sweep {
+  0% {
+    top: 2%;
+    opacity: 0;
+    transform: scaleY(0.35);
+  }
+  8% {
+    top: 6%;
+    opacity: 1;
+    transform: scaleY(1.05);
+  }
+  84% {
+    top: 88%;
+    opacity: 1;
+    transform: scaleY(1.12);
+  }
+  96% {
+    top: 98%;
+    opacity: 0.65;
+    transform: scaleY(0.65);
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+
+@keyframes chat-flame-flicker {
+  0%,
+  100% {
+    transform: translateX(-50%) scaleY(0.92) scaleX(1.04) skewX(-2deg);
+    opacity: 0.92;
+  }
+  30% {
+    transform: translateX(-50%) scaleY(1.18) scaleX(0.92) skewX(3deg);
+    opacity: 1;
+  }
+  65% {
+    transform: translateX(-50%) scaleY(0.84) scaleX(1.08) skewX(-3deg);
+    opacity: 0.88;
+  }
+}
+
+@keyframes chat-smoke-billow {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(0) scale(0.55);
+  }
+  25% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-150px) scale(1.75);
+  }
+}
+
+@keyframes chat-ember-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.5) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x, 18px), -170px, 0) scale(1.15) rotate(220deg);
+  }
+}
+
+@keyframes chat-fire-ambient {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.95;
+  }
+  45% {
+    opacity: 0.78;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .chat-page__effect-overlay,
   .chat-page[data-effect='cannon'] .chat-layout__main,
   .chat-page[data-effect='drunk_sway'] .chat-layout__main,
   .chat-layout__mascot--effect-drunk_sway,
   .chat-layout__mascot--effect-smoke_beard,
-  .chat-layout__beard-smoke-particle {
+  .chat-layout__beard-smoke-particle,
+  .chat-layout__scroll-wrapper--burning,
+  .chat-layout__scroll-wrapper--unfurling,
+  .chat-scroll-fire__ambient-glow,
+  .chat-scroll-fire__front,
+  .chat-scroll-fire__flame,
+  .chat-scroll-fire__smoke,
+  .chat-scroll-fire__particle {
     animation: none !important;
   }
 
-  .chat-page__effect-overlay {
+  .chat-page__effect-overlay,
+  .chat-scroll-fire {
     display: none;
   }
 }

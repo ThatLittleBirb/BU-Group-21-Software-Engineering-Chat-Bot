@@ -116,7 +116,7 @@ describe('ChatPage', () => {
     })
   })
 
-  it('clears server history before resetting local messages and quick replies', async () => {
+  it('burns the scroll, clears server history, and then resets local messages and quick replies', async () => {
     const fetch = vi
       .fn()
       .mockResolvedValueOnce(
@@ -140,13 +140,23 @@ describe('ChatPage', () => {
     sessionStorage.setItem('chat.conversationId', 'stored-id')
     const user = userEvent.setup()
 
-    render(<ChatPage />)
+    const { container } = render(<ChatPage />)
     expect(await screen.findByText('Existing history')).toBeInTheDocument()
+    const pageEl = container.querySelector('.chat-page')
     await user.click(screen.getByRole('button', { name: 'Reset conversation' }))
 
-    await waitFor(() => {
-      expect(screen.queryByText('Existing history')).not.toBeInTheDocument()
-    })
+    // Scroll catches fire and keeps old messages visible while burning down
+    expect(pageEl).toHaveAttribute('data-reset-phase', 'burning')
+    expect(container.querySelector('.chat-scroll-fire')).toBeInTheDocument()
+    expect(screen.getByText('Existing history')).toBeInTheDocument()
+
+    // Once burned down, old messages clear and the fresh conversation unfurls
+    await waitFor(
+      () => {
+        expect(screen.queryByText('Existing history')).not.toBeInTheDocument()
+      },
+      { timeout: 3000 }
+    )
     expect(await screen.findByText('Fresh greeting')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: welcomeReply.label })).toBeInTheDocument()
     expect(fetch.mock.calls[1]).toEqual([
@@ -154,7 +164,9 @@ describe('ChatPage', () => {
       { method: 'DELETE' },
     ])
     expect(fetch.mock.calls[2][0]).toBe('/api/getmessages?conversationId=stored-id')
-  })
+
+    await waitFor(() => expect(pageEl).not.toHaveAttribute('data-reset-phase'), { timeout: 2000 })
+  }, 10000)
 
   it('shows recoverable load, send, and reset errors', async () => {
     const fetch = vi
