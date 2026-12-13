@@ -240,6 +240,70 @@ describe('chat API', () => {
     ])
   })
 
+  it('replaces already-asked quick replies with unasked topics and accepts them', async () => {
+    await request(app).post('/api/sendmessage').send({
+      conversationId: 'conversation-qr',
+      message: 'Tell me about your ship.',
+      targetNode: 'ask_ship'
+    })
+
+    const second = await request(app).post('/api/sendmessage').send({
+      conversationId: 'conversation-qr',
+      message: 'What happened to you?',
+      targetNode: 'what_happened'
+    })
+
+    expect(second.status).toBe(200)
+    const targets = second.body.quickReplies.map((r) => r.target)
+    expect(targets).not.toContain('ask_ship')
+    expect(targets).toHaveLength(3)
+    expect(targets).toEqual(['ask_reputation', 'where_did_you_sail', 'ask_favorite_song'])
+
+    const history = await request(app)
+      .get('/api/getmessages')
+      .query({ conversationId: 'conversation-qr' })
+    expect(history.body.quickReplies).toEqual(second.body.quickReplies)
+
+    const replacement = second.body.quickReplies[2]
+    const third = await request(app).post('/api/sendmessage').send({
+      conversationId: 'conversation-qr',
+      message: replacement.label,
+      targetNode: replacement.target
+    })
+    expect(third.status).toBe(200)
+    expect(third.body.nodeId).toBe(replacement.target)
+  })
+
+  it('exhausts all unasked topics to an empty list and restores them after clearChat', async () => {
+    let quickReplies = (
+      await request(app).get('/api/getmessages').query({ conversationId: 'conversation-all' })
+    ).body.quickReplies
+
+    const visited = new Set()
+    while (quickReplies.length > 0) {
+      const next = quickReplies[0]
+      expect(visited.has(next.target)).toBe(false)
+      visited.add(next.target)
+
+      const res = await request(app).post('/api/sendmessage').send({
+        conversationId: 'conversation-all',
+        message: next.label,
+        targetNode: next.target
+      })
+      expect(res.status).toBe(200)
+      quickReplies = res.body.quickReplies
+    }
+
+    expect(visited.size).toBe(22)
+    expect(visited.has('ask_rum')).toBe(true)
+
+    await request(app).delete('/api/clearchat').query({ conversationId: 'conversation-all' })
+    const afterClear = await request(app)
+      .get('/api/getmessages')
+      .query({ conversationId: 'conversation-all' })
+    expect(afterClear.body.quickReplies).toHaveLength(3)
+  })
+
   it('validates required endpoint inputs', async () => {
     const sent = await request(app)
       .post('/api/sendmessage')

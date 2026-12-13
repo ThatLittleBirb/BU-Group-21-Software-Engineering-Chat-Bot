@@ -71,6 +71,53 @@ if (
   throw new Error('blackbeard.json must define exactly five non-empty greetings')
 }
 
+const excludedQuickReplyTargets = new Set([
+  config.startNode,
+  config.classifierConfig.fallbackNode,
+  'ask_thanks'
+])
+
+const quickReplyByTarget = new Map()
+for (const node of Object.values(config.nodes)) {
+  for (const reply of node.quickReplies ?? []) {
+    if (!quickReplyByTarget.has(reply.target)) quickReplyByTarget.set(reply.target, reply)
+  }
+}
+
+const allQuickReplies = Object.entries(config.nodes)
+  .filter(([id]) => !excludedQuickReplyTargets.has(id))
+  .map(([id, node]) => {
+    const existing = quickReplyByTarget.get(id)
+    if (existing) return existing
+    const phrase = node.triggerPhrases?.[0]?.trim()
+    return phrase
+      ? {
+          label: `${phrase[0].toUpperCase()}${phrase.slice(1)}${phrase.endsWith('?') ? '' : '?'}`,
+          target: id
+        }
+      : null
+  })
+  .filter(Boolean)
+
+function getQuickReplies(conversationId, nodeId) {
+  const visited = new Set(
+    all(
+      'SELECT DISTINCT node_id FROM messages WHERE conversation_id = ? AND node_id IS NOT NULL',
+      conversationId
+    ).map(({ node_id }) => node_id)
+  )
+  visited.add(nodeId)
+
+  const base = config.nodes[nodeId]?.quickReplies ?? []
+  const kept = base.filter((reply) => !visited.has(reply.target))
+  const used = new Set([...visited, ...kept.map((reply) => reply.target)])
+  const fillers = allQuickReplies
+    .filter((reply) => !used.has(reply.target))
+    .slice(0, base.length - kept.length)
+
+  return [...kept, ...fillers]
+}
+
 /**
  * Error thrown when client chat input is invalid for the current conversation state.
  */
@@ -395,8 +442,9 @@ export function sendMessage({ conversationId, message, targetNode }) {
 
     let nodeId
     if (targetNode !== undefined) {
-      const currentNode = config.nodes[conversation.current_node]
-      const allowedTargets = (currentNode.quickReplies ?? []).map((reply) => reply.target)
+      const allowedTargets = getQuickReplies(conversationId, conversation.current_node).map(
+        (reply) => reply.target
+      )
       if (!allowedTargets.includes(targetNode)) {
         throw new ChatInputError('That quick reply is not available in the current conversation')
       }
@@ -449,7 +497,7 @@ export function sendMessage({ conversationId, message, targetNode }) {
     return {
       conversationId,
       nodeId,
-      quickReplies: node.quickReplies ?? [],
+      quickReplies: getQuickReplies(conversationId, nodeId),
       messages
     }
   })
@@ -483,7 +531,7 @@ export function getMessages(conversationId) {
 
     return {
       nodeId,
-      quickReplies: config.nodes[nodeId]?.quickReplies ?? [],
+      quickReplies: getQuickReplies(conversationId, nodeId),
       messages: rows.map(serializeMessage)
     }
   })
