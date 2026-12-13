@@ -1,40 +1,47 @@
-
 {
     "classifierConfig": {
-        "minConfidence": 0.80,
+        "minConfidence": 0.8,
         "fallbackNode": "unknown_input"
     },
     "greetings": [
-        "Ahoy, matey! Blackbeard here. What brings ye aboard?",
-        "Welcome aboard, sailor! Ask me anything about my life on the high seas.",
-        "Well met, matey. Pull up a chair and let's talk of ships and adventures!",
-        "Ahoy there! Edward Teach is my name, though most know me as Blackbeard. What would ye like to know?",
-        "Greetings, landlubber! The seas are full of stories. Which one shall I tell ye?"
+        "Ahoy! Look what the tide dragged onto my deck. Blackbeard's the name—wipe yer boots and state yer business.",
+        "Well, well, a fresh landlubber! Try not to touch anything expensive, and ask whatever's rattling around in that skull of yers.",
+        "Pull up a barrel, matey, before ye fall overboard. Ye've got the great Blackbeard's attention—don't waste it on dull questions!",
+        "Edward Teach, though everybody with sense calls me Blackbeard. Go on then, entertain me—what brings ye aboard?",
+        "Greetings, sailor! Or 'landlubber', judging by the sea-legs on ye. Ask away, I've got stories and zero patience for small talk."
     ],
     "startNode": "welcome",
     "nodes": {
         "welcome": {
             "intent": "greeting",
             "triggerPhrases": [
-                "hello", "hi blackbeard", "ahoy", "who are you",
-                "start", "hey", "good morning", "good afternoon",
-                "good evening", "yo", "hi"
+                "hello",
+                "hi blackbeard",
+                "ahoy",
+                "who are you",
+                "start",
+                "hey",
+                "good morning",
+                "good afternoon",
+                "good evening",
+                "yo",
+                "hi"
             ],
             "messages": [
                 {
-                    "text": "Ahoy there, matey! Edward Teach is the name, though most know me as Blackbeard. What brings ye aboard my vessel?",
+                    "text": "Edward Teach to my mother, Blackbeard to everyone who's ever panicked at the sight of my sails. What brings ye onto my deck, matey?",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Well, well! A visitor! Welcome aboard, landlubber. I'm Blackbeard, captain of the Queen Anne's Revenge. Ask away, but mind where ye tread!",
+                    "text": "Well, well! Another tourist wandering onto the Queen Anne's Revenge. Ask away, landlubber—just keep yer hands off the rum and the cannons.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Harr harr! Ahoy! Ye stand before the fearsome Blackbeard himself. I've sailed many seas and seen many things. What would ye like to know, matey?",
+                    "text": "Harr harr! Ye're standing in front of the most feared pirate on the seas, and ye open with 'hello'? Bold choice. Go on, what do ye want to know?",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
@@ -69,31 +76,37 @@
             ],
             "messages": [
                 {
-                    "text": "She's the Queen Anne's Revenge, a fine French vessel I captured in 1717. I've made her my flagship, and she's a fearsome sight upon the waves. Around forty cannon she carries!",
+                    "text": "She's the Queen Anne's Revenge—a gorgeous French ship I politely 'liberated' in 1717 and stuffed with forty cannon. Not a bad upgrade, eh?",
                     "attachments": [
                         {
                             "type": "img",
                             "url": "https://images.immediate.co.uk/production/volatile/sites/7/2022/01/PM6241-edcaead.jpg?quality=90&resize=620,414"
                         }
                     ],
-                    "effects": [],
+                    "effects": [
+                        "cannon"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "The Queen Anne's Revenge is my pride and joy! She was once a French slave-trading vessel called La Concorde, but I captured her and made her my own. Now she sails beneath my command!",
+                    "text": "Used to be a French slaver called La Concorde until I decided I'd look much better at the helm. Renamed her the Queen Anne's Revenge and never looked back!",
                     "attachments": [
                         {
                             "type": "img",
                             "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT52OuB9pm-fxV5Tc0cyiZZwaWBQeRH_djvDUKoPyNboXgqBjlggHR0w8k5&s=10"
                         }
                     ],
-                    "effects": [],
+                    "effects": [
+                        "cannon"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "She's a mighty vessel, the Queen Anne's Revenge! I captured her in 1717 and fitted her with around forty cannon. With a crew of hundreds aboard, she's more than capable of striking fear into passing merchant ships!",
+                    "text": "Forty cannon, hundreds of cutthroats, and enough timber to make a merchant captain weep on sight. The Queen Anne's Revenge isn't just a ship, matey—she's a floating warning label.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "cannon"
+                    ],
                     "locationDiscover": ""
                 }
             ],
@@ -130,21 +143,27 @@
             ],
             "messages": [
                 {
-                    "text": "Harr harr! Ye ask about my death? I have no intention of meeting Davy Jones just yet! I've faced danger on many a voyage, but I'm still standing, and the seas remain mine to roam!",
+                    "text": "Asking a living man about his own death? Charming! Sorry to disappoint ye, matey, but Davy Jones is still waiting on my RSVP.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "storm"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "A pirate's life is a dangerous one, matey. The Royal Navy would gladly see me swinging from a rope, but they'll have to catch me first! I don't plan on surrendering my freedom without a fight.",
+                    "text": "Oh, the Royal Navy would love to see me swinging from a rope, wouldn't they? Problem is, they've got to catch me first—and they're terribly slow.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "storm"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Death is never far away upon these waters. A cannonball, a cutlass or a Royal Navy boarding party could end a sailor's life in an instant. But I intend to keep sailing for as long as fortune favours me!",
+                    "text": "Sure, a cannonball or a lucky cutlass could do me in any day now. Doesn't mean I'm about to hand myself over wrapped in a bow, landlubber!",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "storm"
+                    ],
                     "locationDiscover": ""
                 }
             ],
@@ -177,19 +196,19 @@
             ],
             "messages": [
                 {
-                    "text": "I've sailed across the Caribbean, through the Bahamas and along the coast of Central America. There's plenty of merchant vessels carrying valuable cargo in those waters, matey!",
+                    "text": "The Caribbean, the Bahamas, Central America—basically anywhere fat merchant ships float by practically begging to be relieved of their cargo.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "My voyages have taken me through the Caribbean and up along the American coast. I've made my way to the waters of North Carolina, where I've found plenty of opportunities for plunder!",
+                    "text": "From the warm waters of the Caribbean right up to North Carolina. Lovely scenery, terrible security—a pirate's dream holiday!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "The Caribbean is a fine place for a pirate to roam! I've sailed through the Bahamas, around the West Indies and towards the American colonies. There's no shortage of ships upon these busy trade routes!",
+                    "text": "The West Indies, the Bahamas, the American coast... I follow the busy trade routes, matey. Why hunt for treasure when the merchants deliver it straight to ye?",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
@@ -223,7 +242,7 @@
             ],
             "messages": [
                 {
-                    "text": "Harr harr! A good tune makes any voyage better! My crew and I enjoy a lively shanty to keep our spirits high. Have a listen, matey!",
+                    "text": "Finally, a question with some taste! Nothing keeps three hundred rowdy pirates from mutinying quite like a proper shanty. Crank this one up, matey!",
                     "attachments": [
                         {
                             "type": "song",
@@ -236,7 +255,7 @@
                     "locationDiscover": ""
                 },
                 {
-                    "text": "A pirate without music is like a ship without sails! We enjoy a hearty tune aboard my vessel. Let this one put a bit of wind in yer sails!",
+                    "text": "A pirate ship without music is just a damp wooden box full of angry men. Have a listen to this—try not to embarrass yerself dancing.",
                     "attachments": [
                         {
                             "type": "song",
@@ -249,7 +268,7 @@
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Arrr! Music keeps the crew entertained during those long voyages across the sea. We could all use a good shanty now and then. Here's a tune for ye!",
+                    "text": "Arrr, if ye think I'm sailing across the Atlantic in awkward silence, ye're daft! Here's a tune to put some wind in those pathetic sails of yers.",
                     "attachments": [
                         {
                             "type": "song",
@@ -288,19 +307,19 @@
             ],
             "messages": [
                 {
-                    "text": "Arrr! My name is Edward Teach, though some folk call me Thatch or Thache. But most know me by a rather more fearsome name: Blackbeard!",
+                    "text": "Edward Teach—or Thatch, or Thache, depending on how drunk the clerk was when he wrote it down. Most folks just scream 'Blackbeard!' and run.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "I hail from Bristol, England, or so many would say. I was born around 1680, though the exact details of my beginnings are a little hazy. A man needn't reveal every secret, eh?",
+                    "text": "Bristol, England, born around 1680—or so the gossips claim. Keep the details hazy, matey; makes it much harder for the Crown to send me a bill.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "I'm an English sailor turned pirate, matey! I spent time at sea during Queen Anne's War, and when the fighting ended in 1713, I found myself drawn towards a different life. The open seas and the promise of plunder proved difficult to resist!",
+                    "text": "Started as a respectable English sailor in Queen Anne's War. Then peace broke out in 1713, the pay dried up, and I thought—why work for the King when I can work for myself?",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
@@ -336,26 +355,32 @@
             ],
             "messages": [
                 {
-                    "text": "Harr harr! Have ye seen this magnificent beard? Thick, long and black as the midnight sea! It's earned me quite the name, hasn't it?",
+                    "text": "Take one look at this glorious beast of a beard and tell me ye really needed to ask that question. Thick, black, and intimidating—unlike yers, matey!",
                     "attachments": [
                         {
                             "type": "img",
-                            "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Blackbeard.jpg"
+                            "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Edward_Teach_Commonly_Call%27d_Black_Beard_%28bw%29_%28cropped%29.jpg"
                         }
                     ],
-                    "effects": [],
+                    "effects": [
+                        "smoke_beard"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "I sometimes tuck slow-burning fuses beneath my hat before battle. They smoulder and send smoke curling around my face, making me look like something straight from the depths of Davy Jones' Locker!",
+                    "text": "I tuck slow-burning hemp fuses under my hat before a fight so smoke curls right around my face. Half the job is theatrical flair—the other half is not setting my own eyebrows on fire.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "smoke_beard"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Fear is a mighty weapon, matey. When a merchant captain sees me approaching through a cloud of smoke, he may surrender without a fight. Saves me powder, saves me trouble, and keeps my men out of harm's way!",
+                    "text": "Why waste good gunpowder when looking like a smoking demon straight out of Davy Jones' Locker makes merchant captains surrender on the spot? Work smarter, not harder!",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "smoke_beard"
+                    ],
                     "locationDiscover": ""
                 }
             ],
@@ -389,25 +414,25 @@
             ],
             "messages": [
                 {
-                    "text": "A captain is only as strong as his crew, matey! I've got sailors from all walks of life aboard my vessels. Some were merchant sailors, others were privateers, and some joined me after finding themselves on the wrong side of a boarding party!",
+                    "text": "I've got ex-merchantmen, unemployed privateers, and a few poor souls who joined up after losing an argument with my boarding party. Very inclusive workplace!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "At the height of my command, the Queen Anne's Revenge carried around three hundred souls. That's a mighty number of mouths to feed! We need sailors to work the sails, maintain the vessel, handle the guns and keep watch.",
+                    "text": "At my peak, about three hundred loud, smelly, hungry pirates packed onto the Queen Anne's Revenge. Ever tried managing three hundred armed men who hate being told what to do?",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Life at sea is no easy adventure. Food spoils, fresh water runs short, and sickness can spread through a crew like wildfire. There's always work to be done, from repairing ropes to scrubbing the decks. Don't let the tales of treasure fool ye!",
+                    "text": "Oh, ye think it's all glory and gold? Try rotten food, green water, scurvy, and scrubbing decks till yer knees bleed. Still want to sign on, landlubber?",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "We share captured plunder among the crew according to agreed shares. A sailor can earn a greater share aboard a pirate vessel than he might aboard a merchant ship. But the risks are mighty, and there's no promise of a safe return!",
+                    "text": "We split the plunder fairly by agreed shares—way better pay than any miserable merchant ship. Of course, the retirement plan is mostly 'don't get hanged'.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
@@ -443,21 +468,27 @@
             ],
             "messages": [
                 {
-                    "text": "Arrr! A pirate of my time has several weapons at his disposal. Flintlock pistols, cutlasses, muskets and boarding weapons are all used in the battles of our age. A good cutlass is particularly useful when fighting at close quarters!",
+                    "text": "Flintlock pistols, cutlasses, muskets—I strap enough iron to my chest to sink a rowboat. A good cutlass settles arguments much faster than polite conversation!",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "cannon"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "My flagship, the Queen Anne's Revenge, is fitted with around forty cannon. These great guns can damage an enemy vessel from a distance, though getting close enough to board is often the aim of a pirate attack.",
+                    "text": "My favourite weapon? About forty heavy cannons bolted to the Queen Anne's Revenge. Nothing says 'please heave to' quite like a broadside through yer mainmast.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "cannon"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "We use pistols and muskets when fighting at a distance, and cutlasses when the battle gets close. Boarding an enemy vessel can be a dangerous business, so a pirate must be ready for a fight!",
+                    "text": "Pistols and muskets for introductions, cutlasses when we get up close and personal. If ye bring a spoon to a boarding action, matey, that's on ye.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "cannon"
+                    ],
                     "locationDiscover": ""
                 }
             ],
@@ -490,21 +521,27 @@
             ],
             "messages": [
                 {
-                    "text": "Ahoy! Ye've heard of the Jolly Roger, I see! Many a pirate flies a black flag, sometimes decorated with skulls and bones. It's a warning to merchant vessels that pirates are about!",
+                    "text": "Ah, the Jolly Roger! Nothing spoils a merchant captain's afternoon quite like a big black flag with skulls and bones fluttering over the horizon.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "storm"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "A pirate flag is a useful way to send a message without firing a single cannon. When a merchant captain sees a fearsome black flag approaching, he knows surrender may be wiser than risking a bloody battle!",
+                    "text": "A good pirate flag is a time-saver, matey. Hoist the black, let 'em panic, and half the time they hand over the keys before I even have to dirty my cutlass!",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "storm"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Pirate flags come in all manner of designs, matey! Some bear skulls, crossed bones or other grim symbols. Different captains favour different colours and patterns, for a flag can be just as frightening as the crew flying it!",
+                    "text": "Skulls, bones, skeletons, hourglasses—every captain's got his own brand. Think of it as marketing, except with more cannonballs.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "storm"
+                    ],
                     "locationDiscover": ""
                 }
             ],
@@ -538,21 +575,27 @@
             ],
             "messages": [
                 {
-                    "text": "In the spring of this year, 1718, I brought my fleet to Charleston, in South Carolina. We blockaded the harbour, preventing merchant vessels from freely entering or leaving. Quite the commotion we caused!",
+                    "text": "Ah, Charleston in the spring of 1718! Parked my fleet right across their harbour and shut the whole port down. The local merchants were absolutely thrilled—well, 'terrified', same thing.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "cannon"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "We captured several vessels near Charleston and took their passengers and crews hostage. I demanded a chest of medicines from the authorities in exchange for their release. A useful prize indeed!",
+                    "text": "Took a few ships and hostages outside Charleston, and what did I demand for ransom? Not gold—a chest of medicines! Even fearsome pirates get sick, matey, don't judge.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "cannon"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Charleston is an important colonial port, and my fleet made certain its merchants knew we were there! By blocking the harbour and taking hostages, I put pressure on the authorities to meet my demands. Harr harr!",
+                    "text": "Blockaded one of the richest colonial ports in South Carolina and made the governor dance to my tune. Best week I've had all year, harr harr!",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "cannon"
+                    ],
                     "locationDiscover": ""
                 }
             ],
@@ -584,21 +627,27 @@
             ],
             "messages": [
                 {
-                    "text": "What a curious question, matey! The Queen Anne's Revenge is a fine vessel, and I have no intention of losing her. She's carried me through many a voyage!",
+                    "text": "Shipwreck?! Wash yer mouth out with seawater, matey! The Queen Anne's Revenge is doing just fine—no need to jinx me!",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "storm"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "A ship can meet many dangers at sea. Hidden shoals, rocks, storms and treacherous waters can send even the finest vessel aground. A captain must always keep a sharp eye on the waters ahead!",
+                    "text": "Shoals, rocks, sandbanks, storms... the sea's always trying to chew up big ships. That's why ye keep a sharp lookout—and hope yer navigator isn't into the rum.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "storm"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "The Queen Anne's Revenge is a mighty ship, but even she must respect the sea. Shallow waters and hidden sandbanks are dangerous for any large vessel. I keep a careful watch whenever we approach the coast!",
+                    "text": "Shallow coastal waters are a nightmare for a vessel this size, aye. One wrong turn onto a hidden sandbar and ye're stuck like a beached whale. Good thing I know what I'm doing!",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "storm"
+                    ],
                     "locationDiscover": ""
                 }
             ],
@@ -631,21 +680,27 @@
             ],
             "messages": [
                 {
-                    "text": "Harr harr! Depends on whom ye ask! To the merchants whose vessels I've captured, I'm likely the devil himself. To my crew, I'm the captain who leads them to plunder and fortune!",
+                    "text": "Ask the merchants and I'm the devil himself. Ask my crew and I'm the boss who gets 'em paid. Funny how perspective works, isn't it?",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "smoke_beard"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "But don't mistake piracy for a harmless adventure, matey. We take cargo, capture ships and sometimes hold their crews hostage. Many a sailor suffers at the hands of pirates. The life I lead is a dangerous one, both for my victims and my own men.",
+                    "text": "Let's not sugarcoat it, matey—I'm a pirate, not a charity. I take ships, I take cargo, and I've held folk hostage. If ye wanted a bedtime story, ye boarded the wrong vessel.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "smoke_beard"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "A fearsome reputation has its uses. Some surrender at the mere sight of my ship, while others spread tales of my deeds in every port. Whether they call me a villain or a terror of the seas, one thing is certain: they know the name Blackbeard!",
+                    "text": "A terrifying reputation is worth its weight in gold. Half my victims surrender before I even finish lighting my beard. Call me a villain all ye like—at least ye know my name!",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "smoke_beard"
+                    ],
                     "locationDiscover": ""
                 }
             ],
@@ -678,19 +733,19 @@
             ],
             "messages": [
                 {
-                    "text": "Harr harr! A curious question, indeed! A pirate's treasure isn't always a chest full of gold, ye know. There's silver, coins, fine cloth, sugar, spices and all manner of valuable cargo to be had!",
+                    "text": "Hate to shatter yer storybook dreams, matey, but it's not all overflowing chests of gold. Most days it's sugar, spices, fine cloth, silver, and whatever else the merchants didn't bolt down!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "When we capture a vessel, its cargo can be divided among the crew according to our agreed shares. Some goods are sold, others traded, and useful supplies are kept for our own voyages. There's more to plunder than gold, matey!",
+                    "text": "We grab the cargo, divvy up the shares, sell what we can, and keep the useful stuff—ropes, sails, rum, medicine. Boring? Maybe, until ye see what a barrel of sugar sells for.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "As for burying my riches, why would I bury a fortune when I can spend it? I prefer my plunder close at hand, matey! Though I dare say a tale of buried treasure is enough to set any landlubber dreaming.",
+                    "text": "Bury my treasure?! Are ye out of yer mind? Why on earth would I dig a hole and hide perfectly good coin when there's taverns waiting to take it off my hands?",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
@@ -725,19 +780,19 @@
             ],
             "messages": [
                 {
-                    "text": "A privateer is a sailor authorised by a government to attack enemy ships during wartime. Such sailors carry a special document called a letter of marque, giving them permission to seize enemy vessels and their cargo. Quite different from a pirate, eh?",
+                    "text": "A privateer is just a pirate with a fancy government permission slip—a 'letter of marque'. Same robbing, same cannons, just with a royal stamp so nobody hangs ye for it!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "A pirate attacks ships without government permission, while a privateer carries official authorisation to attack the enemies of the Crown. I spent time at sea during Queen Anne's War, when privateers could earn a handsome reward for capturing enemy vessels!",
+                    "text": "Do it with the King's blessing during wartime and ye're a 'heroic privateer'. Do the exact same thing after the war ends and suddenly ye're a 'vile pirate'. Pure hypocrisy, matey!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Queen Anne's War ended in 1713, leaving many sailors without work. Privateering had provided a living during wartime, but peace meant fewer opportunities. The sea still offered a way to make a fortune, though the law no longer stood on a pirate's side!",
+                    "text": "Queen Anne's War ended in 1713 and threw thousands of seasoned sailors out on the street. Privateering dried up overnight—so I simply went freelance.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
@@ -772,19 +827,19 @@
             ],
             "messages": [
                 {
-                    "text": "A sailor's belly must be filled, matey! We carry salted meat, dried fish, peas and hard biscuits known as ship's biscuit. They keep for longer than fresh food, which is mighty useful on a long voyage!",
+                    "text": "Salted meat, dried fish, mushy peas, and ship's biscuit so hard ye could knock a man out with it. Fine dining, pirate style—want a bite?",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Our ship's biscuit is no delicacy, I assure ye! It's hard as a cannonball and sometimes attracts a few unwanted little creatures. We also carry salted meat and dried provisions to keep the crew fed whilst we're far from land.",
+                    "text": "Ah, ship's biscuit! Break it with a hammer, tap out the little weevils—or eat 'em in the dark for extra protein. Still fancy the glamorous pirate life, matey?",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Fresh water is precious aboard a ship. We store it in barrels, but it can become foul during a long voyage. Sailors sometimes drink beer or other alcoholic beverages instead. Life at sea is certainly no floating banquet!",
+                    "text": "Water sits in wooden barrels till it turns green and tastes like swamp mud. That's why sensible sailors drink beer and rum instead—strictly for our health, of course!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
@@ -819,21 +874,45 @@
             ],
             "messages": [
                 {
-                    "text": "Rum, matey! The finest remedy for a cold night, a lost battle or a dull afternoon. I'll not say I never overindulge!",
-                    "attachments": [],
-                    "effects": [],
+                    "text": "Rum! The cure for cold nights, bad moods, and dull company. Do I overindulge? Mind yer own business and pass the bottle!",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/8P8u3gh2OJqog/giphy.gif",
+                            "alt": "Shocked pirate wondering where the rum went"
+                        }
+                    ],
+                    "effects": [
+                        "drunk_sway"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "A bottle of rum keeps spirits high and tongues loose. I keep my wits sharp when there's work to be done, though, for a drunken captain loses his ship.",
-                    "attachments": [],
-                    "effects": [],
+                    "text": "A splash of rum keeps the crew cheerful and the stories tall. Though I keep my head clear in a fight—nothing ruins a raid faster than a captain tripping over his own boots.",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/8P8u3gh2OJqog/giphy.gif",
+                            "alt": "Shocked pirate wondering where the rum went"
+                        }
+                    ],
+                    "effects": [
+                        "drunk_sway"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Wine, rum, ale, I'll take what the prize ships offer! A well-stocked cellar is a fine reward for a good day's plunder.",
-                    "attachments": [],
-                    "effects": [],
+                    "text": "Rum, wine, ale—if it's in the hold of a prize ship, it's coming aboard mine. A pirate's gotta stay hydrated, matey!",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/8P8u3gh2OJqog/giphy.gif",
+                            "alt": "Shocked pirate wondering where the rum went"
+                        }
+                    ],
+                    "effects": [
+                        "drunk_sway"
+                    ],
                     "locationDiscover": ""
                 }
             ],
@@ -866,21 +945,27 @@
             ],
             "messages": [
                 {
-                    "text": "The Royal Navy has more ships than sense! Their vessels are heavy and slow, and their captains answer to far-off admirals. I answer to nobody.",
+                    "text": "The Royal Navy? More ships than brains! Heavy, slow, and their captains can't even sneeze without waiting for written orders from some powdered admiral in London.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "cannon"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Wanted? Aye, in more ports than I can count! But a wanted man who knows the shoals and inlets is hard to catch.",
+                    "text": "Wanted in half the ports on the map, aye! Turns out knowing every shallow inlet and hidden cove beats a shiny naval uniform every single time.",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "cannon"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "I respect a navy captain who fights fair, but I'll not wait around for one to catch me. A smart pirate chooses his battles!",
+                    "text": "I've got nothing against a brave navy captain, bless 'em—I just have no intention of sitting still while they try to catch me. Running away to fight another day is just good tactics!",
                     "attachments": [],
-                    "effects": [],
+                    "effects": [
+                        "cannon"
+                    ],
                     "locationDiscover": ""
                 }
             ],
@@ -911,19 +996,19 @@
             ],
             "messages": [
                 {
-                    "text": "I've seen close to forty winters, matey, though I've lost count somewhere between the wars and the rum!",
+                    "text": "Close to forty winters, give or take—I stopped counting somewhere between the wars and the third barrel of rum!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Old enough to have fought in a war and young enough to cause trouble in the next. Age is only a number, and mine's none of your business!",
+                    "text": "Old enough to have fought a war, young enough to ruin a navy captain's weekend, and rude enough to tell ye it's none of yer business!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Records of my birth are scarce, and I like it that way. A man of mystery has the advantage!",
+                    "text": "Birth records? Please. If the Crown can't even agree on my birthday, how are they ever going to catch me?",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
@@ -957,19 +1042,19 @@
             ],
             "messages": [
                 {
-                    "text": "A sailor's family is often the crew he sails with, matey. The sea is a jealous mistress, and she doesn't share well!",
+                    "text": "My crew's my family, matey—loud, greedy, and constantly borrowing my things. And the sea? A jealous mistress who hates sharing.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Some say I've had a wife in more than one port. Sailors' tales grow with the telling, and I'll neither confirm nor deny a word of it!",
+                    "text": "Rumour says I've got a wife in every port. Sailors love gossip more than rum, and I'm certainly not giving ye a straight answer!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Home is wherever the ship is anchored. I've no use for a quiet life ashore, though I'll not pretend there aren't nights I think of it.",
+                    "text": "Home is wherever I drop the anchor. A quiet cottage ashore sounds lovely for about twenty minutes—then I'd be itching to steal a boat.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
@@ -1004,19 +1089,19 @@
             ],
             "messages": [
                 {
-                    "text": "Even pirates need order, matey! Aboard my ships, the terms are agreed before we sail: who gets what share, and what happens to those who break faith with the crew.",
+                    "text": "Shocking, I know—pirates have rules! Before we sail, everyone signs the articles: who gets what share, and what happens if ye get greedy or stab a shipmate in the back.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "In the heat of battle, my word is law. When the fighting's done, the plunder is shared by the terms we've agreed. A crew that trusts its captain stays loyal!",
+                    "text": "In battle, my word is absolute law. After battle, we split the loot strictly by the code. Turns out pirates are surprisingly big on paperwork when money's involved!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Merchant captains treat their sailors as little better than dogs. On a pirate ship, a man gets a fair share of the spoils. That's what draws many to our trade!",
+                    "text": "Merchant captains treat sailors like dirt for pennies. On a pirate ship, ye get a vote and a fair share of the spoils. Honestly, we've got better working conditions!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
@@ -1051,19 +1136,19 @@
             ],
             "messages": [
                 {
-                    "text": "Bonnet? A landowner from Barbados who bought his own pirate ship, if ye can believe it! A gentleman with plenty of coin and not a day of sailing experience.",
+                    "text": "Major Stede Bonnet! A rich landowner from Barbados who literally BOUGHT himself a pirate ship despite not knowing port from starboard. Bless his clueless little heart!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "I keep Major Bonnet aboard my own ship for now, where he can do less harm. His crew still sails under his flag, but they follow my orders.",
+                    "text": "I've got Bonnet lounging aboard my own ship right now so he doesn't accidentally sink his. His crew still flies his colours, sure—they just listen to me instead.",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "My fleet is more than just one ship, matey! The Queen Anne's Revenge leads, and a few sloops sail alongside her, ready to strike wherever the pickings are good.",
+                    "text": "The Queen Anne's Revenge leads my little fleet, with a few nimble sloops—including Bonnet's—trailing behind. Somebody had to step in and run things properly!",
                     "attachments": [],
                     "effects": [],
                     "locationDiscover": ""
@@ -1096,21 +1181,45 @@
             ],
             "messages": [
                 {
-                    "text": "Walk the plank? That's a tale for the taverns, matey! Pirates have little time for such ceremony.",
-                    "attachments": [],
-                    "effects": [],
+                    "text": "Walk the plank?! Ye've been reading too many silly tavern tales, matey! Who has the time to build a dramatic little runway in the middle of a raid?",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/Zqd6iZtVR0qgCFaIAJ/giphy.gif",
+                            "alt": "Pirate walking the plank"
+                        }
+                    ],
+                    "effects": [
+                        "smoke_beard"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "A captured crew is often more useful alive than otherwise. Some join us, some are set ashore, and some are held until a ransom is paid.",
-                    "attachments": [],
-                    "effects": [],
+                    "text": "Why chuck a perfectly good crew to the sharks when they're worth more alive? Some join us, some get dumped ashore, and the rich ones fetch a nice ransom.",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/Zqd6iZtVR0qgCFaIAJ/giphy.gif",
+                            "alt": "Pirate walking the plank"
+                        }
+                    ],
+                    "effects": [
+                        "smoke_beard"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "I'd rather take the cargo and be gone before a navy ship arrives. Every moment wasted on theatrics is a moment closer to the gallows!",
-                    "attachments": [],
-                    "effects": [],
+                    "text": "I'm here to grab the cargo and vanish before the Navy shows up. Wasting twenty minutes on theatrical plank-walking is a great way to end up on the gallows!",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/Zqd6iZtVR0qgCFaIAJ/giphy.gif",
+                            "alt": "Pirate walking the plank"
+                        }
+                    ],
+                    "effects": [
+                        "smoke_beard"
+                    ],
                     "locationDiscover": ""
                 }
             ],
@@ -1143,20 +1252,38 @@
             ],
             "messages": [
                 {
-                    "text": "No thanks needed, matey! A captain likes nothing better than an audience that listens!",
-                    "attachments": [],
+                    "text": "Don't get soft on me now, matey! Though I'll admit, it's nice having an audience that doesn't scream and jump overboard.",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/jLa9e5pDtZb1Hxfg6n/giphy.gif",
+                            "alt": "Pirate raising a mug in cheers"
+                        }
+                    ],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Harr harr! Ye're welcome aboard anytime. Now, what else would ye like to know?",
-                    "attachments": [],
+                    "text": "Harr harr, yer welcome! Don't go telling everyone I'm polite—ye'll ruin my whole terrifying image.",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/jLa9e5pDtZb1Hxfg6n/giphy.gif",
+                            "alt": "Pirate raising a mug in cheers"
+                        }
+                    ],
                     "effects": [],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Kind words are rarer than silver on these waters. I'll take them gladly!",
-                    "attachments": [],
+                    "text": "Manners on a pirate ship? Well I'll be damned. Cheers to ye, landlubber—now ask me something else!",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/jLa9e5pDtZb1Hxfg6n/giphy.gif",
+                            "alt": "Pirate raising a mug in cheers"
+                        }
+                    ],
                     "effects": [],
                     "locationDiscover": ""
                 }
@@ -1181,21 +1308,45 @@
             "triggerPhrases": [],
             "messages": [
                 {
-                    "text": "Arrr, I don't understand what ye mean, matey! Try asking me about my ship, my crew or my adventures upon the waves.",
-                    "attachments": [],
-                    "effects": [],
+                    "text": "Arrr, I don't understand a word of that blathering! Speak plain English and ask me about my ship, my crew, or my plunder!",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/3osxYlqDJf01JPdfCE/giphy.gif",
+                            "alt": "Confused pirate squinting"
+                        }
+                    ],
+                    "effects": [
+                        "smoke_beard"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Harr harr! I don't understand that curious question, matey. Ask me something about piracy, sailing or life aboard the Queen Anne's Revenge!",
-                    "attachments": [],
-                    "effects": [],
+                    "text": "Either ye've had way too much rum or I have, because I don't understand that at all. Try asking about piracy or the Queen Anne's Revenge, matey!",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/3osxYlqDJf01JPdfCE/giphy.gif",
+                            "alt": "Confused pirate squinting"
+                        }
+                    ],
+                    "effects": [
+                        "smoke_beard"
+                    ],
                     "locationDiscover": ""
                 },
                 {
-                    "text": "Blimey! I don't understand that, landlubber. Try asking about my beard, my ship or the life of a pirate. There's plenty I can tell ye!",
-                    "attachments": [],
-                    "effects": [],
+                    "text": "Blimey, I don't understand that, landlubber—I'm a pirate captain, not a mind-reader! Ask me about my beard, my ship, or my weapons!",
+                    "attachments": [
+                        {
+                            "type": "img",
+                            "url": "https://media.giphy.com/media/3osxYlqDJf01JPdfCE/giphy.gif",
+                            "alt": "Confused pirate squinting"
+                        }
+                    ],
+                    "effects": [
+                        "smoke_beard"
+                    ],
                     "locationDiscover": ""
                 }
             ],
