@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Routes, Route, useNavigate } from "react-router";
-import Home from "./Home.jsx";
 import ChatPage from "./ChatPage";
 import SettingsPage from "./SettingsPage.jsx";
 import "./App.css";
@@ -64,7 +63,10 @@ export default function App() {
       <BackgroundScene />
       <div className="app-shell" data-font-size={fontSize}>
         <Routes>
-          <Route index element={<Home />} />
+          <Route
+            index
+            element={<ChatPage onSettingsClick={() => navigate("/settings")} />}
+          />
           <Route
             path="/chat"
             element={<ChatPage onSettingsClick={() => navigate("/settings")} />}
