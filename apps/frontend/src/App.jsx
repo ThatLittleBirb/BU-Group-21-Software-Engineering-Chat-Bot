@@ -6,10 +6,15 @@ import "./App.css";
 
 const FONT_SIZE_STORAGE_KEY = "app.fontSize";
 const FONT_SIZE_VALUES = ["regular", "large", "extra-large"];
+const DYSLEXIA_FONT_STORAGE_KEY = "app.dyslexiaFont";
 
 function getInitialFontSize() {
   const storedFontSize = localStorage.getItem(FONT_SIZE_STORAGE_KEY);
   return FONT_SIZE_VALUES.includes(storedFontSize) ? storedFontSize : "regular";
+}
+
+function getInitialDyslexiaFont() {
+  return localStorage.getItem(DYSLEXIA_FONT_STORAGE_KEY) === "true";
 }
 
 function BackgroundScene() {
@@ -52,16 +57,26 @@ function BackgroundScene() {
 export default function App() {
   const navigate = useNavigate();
   const [fontSize, setFontSize] = useState(getInitialFontSize);
+  const [dyslexiaFont, setDyslexiaFont] = useState(getInitialDyslexiaFont);
 
   function handleFontSizeChange(value) {
     localStorage.setItem(FONT_SIZE_STORAGE_KEY, value);
     setFontSize(value);
   }
 
+  function handleDyslexiaFontChange(enabled) {
+    localStorage.setItem(DYSLEXIA_FONT_STORAGE_KEY, String(enabled));
+    setDyslexiaFont(enabled);
+  }
+
   return (
     <>
       <BackgroundScene />
-      <div className="app-shell" data-font-size={fontSize}>
+      <div
+        className="app-shell"
+        data-font-size={fontSize}
+        data-dyslexia-font={dyslexiaFont ? "true" : "false"}
+      >
         <Routes>
           <Route
             index
@@ -77,6 +92,8 @@ export default function App() {
               <SettingsPage
                 fontSize={fontSize}
                 onFontSizeChange={handleFontSizeChange}
+                dyslexiaFont={dyslexiaFont}
+                onDyslexiaFontChange={handleDyslexiaFontChange}
               />
             }
           />

@@ -64,4 +64,41 @@ describe('SettingsPage', () => {
 
     expect(screen.getByRole('radio', { name: 'Extra large' })).toBeChecked()
   })
+
+  it('persists the dyslexia-friendly font setting', async () => {
+    const user = userEvent.setup()
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/settings']}>
+        <App />
+      </MemoryRouter>
+    )
+
+    const toggle = screen.getByRole('checkbox', { name: 'Dyslexia-friendly font' })
+    expect(toggle).not.toBeChecked()
+    expect(document.querySelector('.app-shell')).toHaveAttribute(
+      'data-dyslexia-font',
+      'false'
+    )
+
+    await user.click(toggle)
+
+    expect(toggle).toBeChecked()
+    expect(localStorage.getItem('app.dyslexiaFont')).toBe('true')
+    expect(document.querySelector('.app-shell')).toHaveAttribute(
+      'data-dyslexia-font',
+      'true'
+    )
+
+    unmount()
+    render(
+      <MemoryRouter initialEntries={['/settings']}>
+        <App />
+      </MemoryRouter>
+    )
+
+    expect(
+      screen.getByRole('checkbox', { name: 'Dyslexia-friendly font' })
+    ).toBeChecked()
+  })
 })

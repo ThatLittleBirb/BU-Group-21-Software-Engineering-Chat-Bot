@@ -7,7 +7,12 @@ const FONT_SIZE_OPTIONS = [
   { value: "extra-large", label: "Extra large" },
 ];
 
-export default function SettingsPage({ fontSize, onFontSizeChange }) {
+export default function SettingsPage({
+  fontSize,
+  onFontSizeChange,
+  dyslexiaFont = false,
+  onDyslexiaFontChange,
+}) {
   return (
     <main className="settings-page">
       <h1 className="settings-page__title">Settings</h1>
@@ -25,6 +30,17 @@ export default function SettingsPage({ fontSize, onFontSizeChange }) {
             {label}
           </label>
         ))}
+      </fieldset>
+      <fieldset className="settings-page__fieldset">
+        <legend>Reading &amp; font</legend>
+        <label className="settings-page__option">
+          <input
+            type="checkbox"
+            checked={Boolean(dyslexiaFont)}
+            onChange={(event) => onDyslexiaFontChange?.(event.target.checked)}
+          />
+          Dyslexia-friendly font
+        </label>
       </fieldset>
       <Link className="settings-page__back-link" to="/chat">
         Back to chat
