@@ -335,3 +335,144 @@
     margin-right: 0;
   }
 }
+
+/* Interactive frontend effects: cannon, storm, drunk_sway, smoke_beard */
+.chat-page__effect-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.chat-page__effect-overlay--cannon {
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 198, 92, 0.38) 0%,
+    rgba(255, 102, 24, 0.25) 45%,
+    rgba(28, 12, 4, 0.45) 100%
+  );
+  animation: chat-cannon-flash 0.75s ease-out forwards;
+}
+
+.chat-page__effect-overlay--storm {
+  background: rgba(215, 238, 255, 0.85);
+  animation: chat-storm-flash 1.35s ease-out forwards;
+}
+
+.chat-page[data-effect='cannon'] .chat-layout__main {
+  animation: chat-cannon-shake 0.75s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.chat-page[data-effect='drunk_sway'] .chat-layout__main {
+  transform-origin: center bottom;
+  animation: chat-drunk-sway 3.1s ease-in-out both;
+}
+
+.chat-layout__mascot--effect-drunk_sway {
+  transform-origin: center bottom;
+  animation: chat-drunk-sway-mascot 3.1s ease-in-out both;
+}
+
+.chat-layout__mascot--effect-smoke_beard {
+  transform-origin: center bottom;
+  animation: chat-smoke-beard-tremble 0.65s ease-in-out 2;
+}
+
+.chat-layout__mascot-img--effect-smoke_beard {
+  filter: drop-shadow(0 0 22px rgba(255, 110, 32, 0.75))
+    drop-shadow(0 16px 32px rgba(0, 0, 0, 0.5));
+}
+
+.chat-layout__beard-smoke {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+.chat-layout__beard-smoke-particle {
+  position: absolute;
+  bottom: 24%;
+  font-size: clamp(22px, 2.4vw, 38px);
+  opacity: 0;
+  animation: chat-smoke-particle-rise 1.6s ease-out forwards;
+}
+
+@keyframes chat-cannon-shake {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  12% { transform: translate3d(-12px, -6px, 0) rotate(-0.8deg); }
+  25% { transform: translate3d(11px, 5px, 0) rotate(0.7deg); }
+  38% { transform: translate3d(-9px, 4px, 0) rotate(-0.5deg); }
+  52% { transform: translate3d(7px, -4px, 0) rotate(0.4deg); }
+  68% { transform: translate3d(-4px, 2px, 0) rotate(-0.2deg); }
+  84% { transform: translate3d(2px, -1px, 0) rotate(0.1deg); }
+}
+
+@keyframes chat-cannon-flash {
+  0% { opacity: 0.95; }
+  25% { opacity: 0.45; }
+  100% { opacity: 0; }
+}
+
+@keyframes chat-storm-flash {
+  0% { opacity: 0; }
+  8% { opacity: 0.85; }
+  18% { opacity: 0.08; }
+  30% { opacity: 0.72; }
+  45% { opacity: 0.05; }
+  58% { opacity: 0.35; }
+  100% { opacity: 0; }
+}
+
+@keyframes chat-drunk-sway {
+  0%, 100% { transform: rotate(0deg) translateX(0); }
+  20% { transform: rotate(-2.2deg) translateX(-10px); }
+  45% { transform: rotate(2.4deg) translateX(12px); }
+  70% { transform: rotate(-1.6deg) translateX(-8px); }
+  88% { transform: rotate(0.9deg) translateX(4px); }
+}
+
+@keyframes chat-drunk-sway-mascot {
+  0%, 100% { transform: rotate(0deg) translateX(0); }
+  22% { transform: rotate(3.2deg) translateX(10px); }
+  50% { transform: rotate(-3.4deg) translateX(-12px); }
+  75% { transform: rotate(2.1deg) translateX(6px); }
+}
+
+@keyframes chat-smoke-beard-tremble {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px) rotate(-0.8deg); }
+  40% { transform: translateX(5px) rotate(0.8deg); }
+  60% { transform: translateX(-4px) rotate(-0.5deg); }
+  80% { transform: translateX(4px) rotate(0.5deg); }
+}
+
+@keyframes chat-smoke-particle-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.7);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -180px) scale(1.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-page__effect-overlay,
+  .chat-page[data-effect='cannon'] .chat-layout__main,
+  .chat-page[data-effect='drunk_sway'] .chat-layout__main,
+  .chat-layout__mascot--effect-drunk_sway,
+  .chat-layout__mascot--effect-smoke_beard,
+  .chat-layout__beard-smoke-particle {
+    animation: none !important;
+  }
+
+  .chat-page__effect-overlay {
+    display: none;
+  }
+}

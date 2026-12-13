@@ -12,14 +12,14 @@ function jsonResponse(body, status = 200) {
   }
 }
 
-function backendMessage(author, text, processingId = '1') {
+function backendMessage(author, text, processingId = '1', effects = []) {
   return {
     author,
     timestamp: { at: '2026-12-07T12:00:00.000Z', processing_id: processingId },
     message_content: {
       text,
       attachments: [],
-      effects: [],
+      effects,
       locationDiscover: '',
     },
   }
@@ -222,4 +222,88 @@ describe('ChatPage', () => {
 
     expect(JSON.parse(fetch.mock.calls[1][1].body).conversationId).toBe(conversationId)
   })
+
+  it('triggers supported frontend effects on new bot messages and ignores history/unsupported effects', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          conversationId: 'stored-id',
+          nodeId: 'welcome',
+          quickReplies: [],
+          messages: [backendMessage('bot', 'Old cannon message', '0', ['cannon'])],
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          conversationId: 'stored-id',
+          nodeId: 'ask_ship',
+          quickReplies: [],
+          messages: [
+            backendMessage('client', 'Tell me about your ship', '1'),
+            backendMessage('bot', 'Boom! Forty cannon!', '1', ['cannon']),
+          ],
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          conversationId: 'stored-id',
+          nodeId: 'ask_walk_plank',
+          quickReplies: [],
+          messages: [
+            backendMessage('client', 'Walk the plank', '2'),
+            backendMessage('bot', 'Smouldering beard!', '2', ['smoke_beard']),
+          ],
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          conversationId: 'stored-id',
+          nodeId: 'ask_favorite_song',
+          quickReplies: [],
+          messages: [
+            backendMessage('client', 'Favorite song', '3'),
+            backendMessage('bot', 'A sea shanty!', '3', ['dance']),
+          ],
+        })
+      )
+
+    vi.stubGlobal('fetch', fetch)
+    sessionStorage.setItem('chat.conversationId', 'stored-id')
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    const user = userEvent.setup()
+
+    const { container } = render(<ChatPage />)
+    expect(await screen.findByText('Old cannon message')).toBeInTheDocument()
+
+    // Historical effects should not replay on initial load
+    const pageEl = container.querySelector('.chat-page')
+    expect(pageEl).not.toHaveAttribute('data-effect')
+
+    const input = screen.getByLabelText('Message input')
+
+    // Trigger cannon effect
+    await user.type(input, 'Tell me about your ship')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await screen.findByText('Boom! Forty cannon!', {}, { timeout: 2000 })).toBeInTheDocument()
+    expect(pageEl).toHaveAttribute('data-effect', 'cannon')
+    expect(container.querySelector('.chat-page__effect-overlay--cannon')).toBeInTheDocument()
+
+    // Wait for cannon effect to clear
+    await waitFor(() => expect(pageEl).not.toHaveAttribute('data-effect'), { timeout: 2000 })
+
+    // Trigger smoke_beard effect
+    await user.type(input, 'Walk the plank')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await screen.findByText('Smouldering beard!', {}, { timeout: 2000 })).toBeInTheDocument()
+    expect(pageEl).toHaveAttribute('data-effect', 'smoke_beard')
+    expect(container.querySelector('.chat-layout__beard-smoke')).toBeInTheDocument()
+
+    // Unsupported effect ('dance') should not replace or trigger an effect once cleared
+    await waitFor(() => expect(pageEl).not.toHaveAttribute('data-effect'), { timeout: 4000 })
+    await user.type(input, 'Favorite song')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await screen.findByText('A sea shanty!', {}, { timeout: 2000 })).toBeInTheDocument()
+    expect(pageEl).not.toHaveAttribute('data-effect')
+  }, 15000)
 })

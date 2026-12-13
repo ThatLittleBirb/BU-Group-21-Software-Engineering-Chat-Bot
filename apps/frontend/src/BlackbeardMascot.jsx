@@ -25,11 +25,12 @@ const BLACKBEARD_FRAMES = {
 /**
  * Renders the Blackbeard mascot with a fast random blinking animation.
  *
- * @param {{ className?: string }} [props] - Optional image CSS class name.
+ * @param {{ className?: string, activeEffect?: string }} [props] - Optional image CSS class name and active effect name.
  * @returns {import('react').ReactNode} Animated mascot image element.
  */
 export default function BlackbeardMascot({
   className = 'chat-layout__mascot-img',
+  activeEffect = '',
 } = {}) {
   const [eyeState, setEyeState] = useState('open')
 
@@ -98,7 +99,16 @@ export default function BlackbeardMascot({
     }
   }, [])
 
+  const resolvedClassName = activeEffect
+    ? `${className} chat-layout__mascot-img--effect-${activeEffect}`
+    : className
+
   return (
-    <img src={BLACKBEARD_FRAMES[eyeState]} alt="" className={className} />
+    <img
+      src={BLACKBEARD_FRAMES[eyeState]}
+      alt=""
+      className={resolvedClassName}
+      data-effect={activeEffect || undefined}
+    />
   )
 }
