@@ -2,7 +2,7 @@ const MIN_TYPING_DELAY_MS = 500
 const MAX_TYPING_DELAY_MS = 2500
 
 /**
- * Chooses an integer typing-indicator duration between one and four seconds.
+ * Chooses an integer typing-indicator duration between 500 ms and 2.5 seconds.
  *
  * @returns {number} Random delay in milliseconds.
  */

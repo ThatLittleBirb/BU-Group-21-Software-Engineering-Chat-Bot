@@ -37,16 +37,16 @@ afterEach(() => {
 })
 
 describe('ChatPage', () => {
-  it('chooses a typing delay between one and four seconds, inclusive', () => {
+  it('chooses a typing delay between 500 ms and 2.5 seconds, inclusive', () => {
     const random = vi
       .spyOn(Math, 'random')
       .mockReturnValueOnce(0)
       .mockReturnValueOnce(0.5)
       .mockReturnValueOnce(0.9999999)
 
-    expect(getRandomTypingDelayMs()).toBe(1000)
+    expect(getRandomTypingDelayMs()).toBe(500)
+    expect(getRandomTypingDelayMs()).toBe(1500)
     expect(getRandomTypingDelayMs()).toBe(2500)
-    expect(getRandomTypingDelayMs()).toBe(4000)
     random.mockRestore()
   })
 
