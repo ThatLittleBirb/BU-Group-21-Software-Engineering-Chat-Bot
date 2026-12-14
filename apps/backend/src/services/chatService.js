@@ -44,88 +44,98 @@ import { all, exec, get, getDatabase, run } from './databaseService.js'
  * @property {boolean} cleared - Indicates the conversation was cleared.
  */
 
-const configPath = fileURLToPath(new URL('../../blackbeard.json', import.meta.url))
-const config = JSON.parse(fs.readFileSync(configPath, 'utf8'))
-
-if (!config.nodes?.[config.startNode]) {
-  throw new Error('blackbeard.json startNode must reference a configured node')
-}
-
-for (const [nodeId, node] of Object.entries(config.nodes)) {
-  for (const reply of node.quickReplies ?? []) {
-    if (!config.nodes[reply.target]) {
-      throw new Error(`Quick reply in node "${nodeId}" has unknown target "${reply.target}"`)
-    }
-  }
-}
-
-if (!config.nodes[config.classifierConfig?.fallbackNode]) {
-  throw new Error('blackbeard.json fallbackNode must reference a configured node')
-}
-
-if (
-  !Array.isArray(config.greetings) ||
-  config.greetings.length !== 5 ||
-  config.greetings.some((greeting) => typeof greeting !== 'string' || !greeting.trim())
-) {
-  throw new Error('blackbeard.json must define exactly five non-empty greetings')
-}
-
-const excludedQuickReplyTargets = new Set([
-  config.startNode,
-  config.classifierConfig.fallbackNode,
-  'ask_thanks'
-])
-
-const quickReplyByTarget = new Map()
-for (const node of Object.values(config.nodes)) {
-  for (const reply of node.quickReplies ?? []) {
-    if (!quickReplyByTarget.has(reply.target)) quickReplyByTarget.set(reply.target, reply)
-  }
-}
-
-const allQuickReplies = Object.entries(config.nodes)
-  .filter(([id]) => !excludedQuickReplyTargets.has(id))
-  .map(([id, node]) => {
-    const existing = quickReplyByTarget.get(id)
-    if (existing) return existing
-    const phrase = node.triggerPhrases?.[0]?.trim()
-    return phrase
-      ? {
-          label: `${phrase[0].toUpperCase()}${phrase.slice(1)}${phrase.endsWith('?') ? '' : '?'}`,
-          target: id
-        }
-      : null
-  })
-  .filter(Boolean)
-
-function getQuickReplies(conversationId, nodeId) {
-  const visited = new Set(
-    all(
-      'SELECT DISTINCT node_id FROM messages WHERE conversation_id = ? AND node_id IS NOT NULL',
-      conversationId
-    ).map(({ node_id }) => node_id)
-  )
-  visited.add(nodeId)
-
-  const base = config.nodes[nodeId]?.quickReplies ?? []
-  const kept = base.filter((reply) => !visited.has(reply.target))
-  const used = new Set([...visited, ...kept.map((reply) => reply.target)])
-  const fillers = allQuickReplies
-    .filter((reply) => !used.has(reply.target))
-    .slice(0, base.length - kept.length)
-
-  return [...kept, ...fillers]
-}
-
 /**
  * Error thrown when client chat input is invalid for the current conversation state.
  */
-export class ChatInputError extends Error {}
+export class ChatInputError extends Error { }
+
+// ---------------------------------------------------------------------------
+// Load and validate chatbot configuration (blackbeard.json)
+// ---------------------------------------------------------------------------
+
+const configPath = fileURLToPath(new URL('../../blackbeard.json', import.meta.url))
+const config = JSON.parse(fs.readFileSync(configPath, 'utf8'))
+
+function validateConfig(cfg) {
+  if (!cfg.nodes?.[cfg.startNode]) {
+    throw new Error('blackbeard.json startNode must reference a configured node')
+  }
+
+  for (const [nodeId, node] of Object.entries(cfg.nodes)) {
+    for (const reply of node.quickReplies ?? []) {
+      if (!cfg.nodes[reply.target]) {
+        throw new Error(`Quick reply in node "${nodeId}" has unknown target "${reply.target}"`)
+      }
+    }
+  }
+
+  if (!cfg.nodes[cfg.classifierConfig?.fallbackNode]) {
+    throw new Error('blackbeard.json fallbackNode must reference a configured node')
+  }
+
+  const hasFiveGreetings =
+    Array.isArray(cfg.greetings) &&
+    cfg.greetings.length === 5 &&
+    cfg.greetings.every((greeting) => typeof greeting === 'string' && greeting.trim())
+
+  if (!hasFiveGreetings) {
+    throw new Error('blackbeard.json must define exactly five non-empty greetings')
+  }
+}
 
 /**
- * Ensures the `conversations` and `messages` tables and indexes exist,
- * migrating legacy `messages` schemas if needed.
+ * Builds a pool of quick replies for all topic nodes so we can suggest
+ * unvisited topics when a node's default quick replies have already been used.
+ *
+ * @param {Object} cfg - Parsed blackbeard.json configuration.
+ * @returns {QuickReply[]}
+ */
+function buildAllQuickReplies(cfg) {
+  const excludedTargets = new Set([
+    cfg.startNode,
+    cfg.classifierConfig.fallbackNode,
+    'ask_thanks'
+  ])
+
+  // Reuse existing quick-reply labels where possible.
+  const existingByTarget = new Map()
+  for (const node of Object.values(cfg.nodes)) {
+    for (const reply of node.quickReplies ?? []) {
+      if (!existingByTarget.has(reply.target)) {
+        existingByTarget.set(reply.target, reply)
+      }
+    }
+  }
+
+  const replies = []
+  for (const [id, node] of Object.entries(cfg.nodes)) {
+    if (excludedTargets.has(id)) continue
+
+    if (existingByTarget.has(id)) {
+      replies.push(existingByTarget.get(id))
+      continue
+    }
+
+    const phrase = node.triggerPhrases?.[0]?.trim()
+    if (phrase) {
+      const capitalized = phrase[0].toUpperCase() + phrase.slice(1)
+      const label = phrase.endsWith('?') ? capitalized : `${capitalized}?`
+      replies.push({ label, target: id })
+    }
+  }
+
+  return replies
+}
+
+validateConfig(config)
+const allQuickReplies = buildAllQuickReplies(config)
+
+// ---------------------------------------------------------------------------
+// Database schema & transaction helpers
+// ---------------------------------------------------------------------------
+
+/**
+ * Ensures the `conversations` and `messages` tables and indexes exist.
  *
  * @returns {void}
  */
@@ -137,30 +147,8 @@ function initializeSchema() {
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
-  `)
 
-  const columns = all('PRAGMA table_info(messages)').map(({ name }) => name)
-  if (columns.length > 0 && !columns.includes('author')) {
-    migrateMessagesTable()
-  } else if (columns.length === 0) {
-    createMessagesTable()
-  }
-
-  exec(`
-    CREATE INDEX IF NOT EXISTS messages_conversation_id_id
-      ON messages (conversation_id, id);
-  `)
-}
-
-/**
- * Creates the `messages` table (or a temporary table with the same schema).
- *
- * @param {string} [tableName='messages'] - Name of the table to create.
- * @returns {void}
- */
-function createMessagesTable(tableName = 'messages') {
-  exec(`
-    CREATE TABLE ${tableName} (
+    CREATE TABLE IF NOT EXISTS messages (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
       author TEXT NOT NULL CHECK (author IN ('client', 'bot')),
@@ -169,65 +157,40 @@ function createMessagesTable(tableName = 'messages') {
       message_content_json TEXT NOT NULL,
       node_id TEXT
     );
+
+    CREATE INDEX IF NOT EXISTS messages_conversation_id_id
+      ON messages (conversation_id, id);
   `)
 }
 
 /**
- * Migrates rows from the legacy `messages` table schema to the current schema.
+ * Executes a callback inside a SQLite transaction, committing on success
+ * and rolling back on error.
  *
- * @returns {void}
+ * @template T
+ * @param {() => T} callback - Function to execute within the transaction.
+ * @returns {T} The return value of `callback`.
  */
-function migrateMessagesTable() {
-  inTransaction(() => {
-    exec('ALTER TABLE messages RENAME TO messages_legacy')
-    createMessagesTable()
-
-    const oldMessages = all(`
-      SELECT id, conversation_id, role, content, node_id, metadata_json, created_at
-      FROM messages_legacy
-      ORDER BY conversation_id, id
-    `)
-
-    const processingIds = new Map()
-    for (const oldMessage of oldMessages) {
-      if (oldMessage.role === 'user') {
-        processingIds.set(
-          oldMessage.conversation_id,
-          (processingIds.get(oldMessage.conversation_id) ?? 0) + 1
-        )
-      } else if (!processingIds.has(oldMessage.conversation_id)) {
-        processingIds.set(oldMessage.conversation_id, 1)
-      }
-
-      const metadata = JSON.parse(oldMessage.metadata_json)
-      const messageContent = {
-        text: oldMessage.content,
-        attachments: metadata.attachments ?? [],
-        effects: metadata.effects ?? [],
-        locationDiscover: metadata.locationDiscover ?? ''
-      }
-
-      run(
-        `INSERT INTO messages
-          (id, conversation_id, author, timestamp_at, processing_id, message_content_json, node_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        oldMessage.id,
-        oldMessage.conversation_id,
-        oldMessage.role === 'user' ? 'client' : 'bot',
-        oldMessage.created_at,
-        String(processingIds.get(oldMessage.conversation_id)),
-        JSON.stringify(messageContent),
-        oldMessage.node_id
-      )
-    }
-
-    exec('DROP TABLE messages_legacy')
-  })
+function inTransaction(callback) {
+  const db = getDatabase()
+  db.exec('BEGIN')
+  try {
+    const result = callback()
+    db.exec('COMMIT')
+    return result
+  } catch (error) {
+    db.exec('ROLLBACK')
+    throw error
+  }
 }
+
+// ---------------------------------------------------------------------------
+// Intent matching (fuzzy text matching against trigger phrases)
+// ---------------------------------------------------------------------------
 
 /**
  * Normalizes text for fuzzy matching by lowercasing, stripping punctuation,
- * and collapsing whitespace.
+ * and collapsing extra spaces.
  *
  * @param {string} text - Input text to normalize.
  * @returns {string} Normalized text.
@@ -242,10 +205,11 @@ function normalizeText(text) {
 
 /**
  * Computes normalized Levenshtein similarity between two strings in `[0, 1]`.
+ * (1 = exact match, 0 = completely different).
  *
  * @param {string} left - First string.
  * @param {string} right - Second string.
- * @returns {number} Similarity score between 0 (no match) and 1 (exact match).
+ * @returns {number} Similarity score between 0 and 1.
  */
 function similarity(left, right) {
   if (left === right) return 1
@@ -255,16 +219,18 @@ function similarity(left, right) {
   for (let i = 1; i <= left.length; i += 1) {
     const current = [i]
     for (let j = 1; j <= right.length; j += 1) {
+      const cost = left[i - 1] === right[j - 1] ? 0 : 1
       current[j] = Math.min(
-        current[j - 1] + 1,
-        previous[j] + 1,
-        previous[j - 1] + (left[i - 1] === right[j - 1] ? 0 : 1)
+        current[j - 1] + 1,      // insertion
+        previous[j] + 1,         // deletion
+        previous[j - 1] + cost   // substitution
       )
     }
     previous = current
   }
 
-  return 1 - previous[right.length] / Math.max(left.length, right.length)
+  const editDistance = previous[right.length]
+  return 1 - editDistance / Math.max(left.length, right.length)
 }
 
 /**
@@ -293,30 +259,70 @@ function matchNode(message) {
     }
   }
 
-  return !ambiguous && bestScore >= config.classifierConfig.minConfidence
-    ? bestNodeId
-    : config.classifierConfig.fallbackNode
+  const meetsThreshold = !ambiguous && bestScore >= config.classifierConfig.minConfidence
+  return meetsThreshold ? bestNodeId : config.classifierConfig.fallbackNode
+}
+
+// ---------------------------------------------------------------------------
+// Message & quick-reply helpers
+// ---------------------------------------------------------------------------
+
+function pickRandom(items) {
+  return items[Math.floor(Math.random() * items.length)]
+}
+
+function buildMessageContent(text, extras = {}) {
+  return {
+    text,
+    attachments: extras.attachments ?? [],
+    effects: extras.effects ?? [],
+    locationDiscover: extras.locationDiscover ?? ''
+  }
+}
+
+/**
+ * Returns quick replies for `nodeId`, replacing any already-visited targets
+ * with unvisited topics from `allQuickReplies`.
+ *
+ * @param {string} conversationId
+ * @param {string} nodeId
+ * @returns {QuickReply[]}
+ */
+function getQuickReplies(conversationId, nodeId) {
+  const visitedRows = all(
+    'SELECT DISTINCT node_id FROM messages WHERE conversation_id = ? AND node_id IS NOT NULL',
+    conversationId
+  )
+  const visited = new Set(visitedRows.map(({ node_id }) => node_id))
+  visited.add(nodeId)
+
+  const baseReplies = config.nodes[nodeId]?.quickReplies ?? []
+  const kept = baseReplies.filter((reply) => !visited.has(reply.target))
+
+  // Fill any removed slots with other unvisited topics.
+  const used = new Set([...visited, ...kept.map((reply) => reply.target)])
+  const needed = baseReplies.length - kept.length
+  const fillers = allQuickReplies
+    .filter((reply) => !used.has(reply.target))
+    .slice(0, needed)
+
+  return [...kept, ...fillers]
 }
 
 /**
  * Converts a database message row into the API response format.
  *
  * @param {Object} row - Database row from the `messages` table.
- * @param {'client' | 'bot'} row.author - Message author.
- * @param {string} row.timestamp_at - ISO-8601 timestamp.
- * @param {string} row.processing_id - Turn processing identifier.
- * @param {string} row.message_content_json - JSON-encoded message content.
  * @returns {SerializedMessage} Serialized message object.
  */
 function serializeMessage(row) {
-  const messageContent = JSON.parse(row.message_content_json)
   return {
     author: row.author,
     timestamp: {
       at: row.timestamp_at,
       processing_id: row.processing_id
     },
-    message_content: messageContent
+    message_content: JSON.parse(row.message_content_json)
   }
 }
 
@@ -334,7 +340,7 @@ function saveMessage(conversationId, author, processingId, messageContent, nodeI
   const timestamp = new Date().toISOString()
   const serializedContent = JSON.stringify(messageContent)
 
-  const result = run(
+  run(
     `INSERT INTO messages
       (conversation_id, author, timestamp_at, processing_id, message_content_json, node_id)
      VALUES (?, ?, ?, ?, ?, ?)`,
@@ -347,13 +353,10 @@ function saveMessage(conversationId, author, processingId, messageContent, nodeI
   )
 
   return serializeMessage({
-    id: Number(result.lastInsertRowid),
-    conversation_id: conversationId,
     author,
     timestamp_at: timestamp,
     processing_id: processingId,
-    message_content_json: serializedContent,
-    node_id: nodeId
+    message_content_json: serializedContent
   })
 }
 
@@ -374,49 +377,46 @@ function ensureInitialGreeting(conversationId) {
     timestamp
   )
 
-  const firstMessage = get(
+  const existing = get(
     'SELECT id FROM messages WHERE conversation_id = ? LIMIT 1',
     conversationId
   )
-  if (firstMessage) {
+  if (existing) {
     return null
   }
 
-  const greeting = config.greetings[Math.floor(Math.random() * config.greetings.length)]
+  const greeting = pickRandom(config.greetings)
   return saveMessage(
     conversationId,
     'bot',
     '0',
-    {
-      text: greeting,
-      attachments: [],
-      effects: [],
-      locationDiscover: ''
-    },
+    buildMessageContent(greeting),
     config.startNode
   )
 }
 
 /**
- * Executes a callback inside a SQLite transaction, committing on success
- * and rolling back on error.
- *
- * @template T
- * @param {() => T} callback - Function to execute within the transaction.
- * @returns {T} The return value of `callback`.
+ * Determines the next node ID either from a validated quick-reply selection
+ * or by matching the user's message against trigger phrases.
  */
-function inTransaction(callback) {
-  const db = getDatabase()
-  db.exec('BEGIN')
-  try {
-    const result = callback()
-    db.exec('COMMIT')
-    return result
-  } catch (error) {
-    db.exec('ROLLBACK')
-    throw error
+function resolveNextNode(conversationId, currentNode, message, targetNode) {
+  if (targetNode === undefined) {
+    return matchNode(message)
   }
+
+  const allowedTargets = getQuickReplies(conversationId, currentNode).map(
+    (reply) => reply.target
+  )
+  if (!allowedTargets.includes(targetNode)) {
+    throw new ChatInputError('That quick reply is not available in the current conversation')
+  }
+
+  return targetNode
 }
+
+// ---------------------------------------------------------------------------
+// Public service functions
+// ---------------------------------------------------------------------------
 
 /**
  * Processes an incoming user message or quick-reply selection, persists the
@@ -434,58 +434,43 @@ export function sendMessage({ conversationId, message, targetNode }) {
 
   return inTransaction(() => {
     const initialGreeting = ensureInitialGreeting(conversationId)
-
     const conversation = get(
       'SELECT current_node FROM conversations WHERE id = ?',
       conversationId
     )
 
-    let nodeId
-    if (targetNode !== undefined) {
-      const allowedTargets = getQuickReplies(conversationId, conversation.current_node).map(
-        (reply) => reply.target
-      )
-      if (!allowedTargets.includes(targetNode)) {
-        throw new ChatInputError('That quick reply is not available in the current conversation')
-      }
-      nodeId = targetNode
-    } else {
-      nodeId = matchNode(message)
-    }
-
+    const nodeId = resolveNextNode(conversationId, conversation.current_node, message, targetNode)
     const node = config.nodes[nodeId]
-    const nextProcessingId = get(
+
+    const { next_id } = get(
       `SELECT COALESCE(MAX(CAST(processing_id AS INTEGER)), 0) + 1 AS next_id
        FROM messages
        WHERE conversation_id = ?`,
       conversationId
-    ).next_id
-    const processingId = String(nextProcessingId)
+    )
+    const processingId = String(next_id)
 
-    const messages = [
-      ...(initialGreeting ? [initialGreeting] : []),
-      saveMessage(conversationId, 'client', processingId, {
-        text: message,
-        attachments: [],
-        effects: [],
-        locationDiscover: ''
-      })
-    ]
+    const messages = []
+    if (initialGreeting) {
+      messages.push(initialGreeting)
+    }
 
-    const botMessages =
-      node.messages.length > 0
-        ? [node.messages[Math.floor(Math.random() * node.messages.length)]]
-        : []
+    messages.push(
+      saveMessage(conversationId, 'client', processingId, buildMessageContent(message))
+    )
 
-    botMessages.forEach((botMessage) => {
-      const messageContent = {
-        text: botMessage.text,
-        attachments: botMessage.attachments ?? [],
-        effects: botMessage.effects ?? [],
-        locationDiscover: botMessage.locationDiscover ?? ''
-      }
-      messages.push(saveMessage(conversationId, 'bot', processingId, messageContent, nodeId))
-    })
+    if (node.messages.length > 0) {
+      const botReply = pickRandom(node.messages)
+      messages.push(
+        saveMessage(
+          conversationId,
+          'bot',
+          processingId,
+          buildMessageContent(botReply.text, botReply),
+          nodeId
+        )
+      )
+    }
 
     run(
       'UPDATE conversations SET current_node = ?, updated_at = ? WHERE id = ?',
@@ -522,7 +507,7 @@ export function getMessages(conversationId) {
     const nodeId = conversation?.current_node ?? config.startNode
 
     const rows = all(
-      `SELECT id, conversation_id, author, timestamp_at, processing_id, message_content_json, node_id
+      `SELECT author, timestamp_at, processing_id, message_content_json
        FROM messages
        WHERE conversation_id = ?
        ORDER BY id ASC`,
@@ -547,15 +532,6 @@ export function clearChat(conversationId) {
   initializeSchema()
 
   return inTransaction(() => {
-    const timestamp = new Date().toISOString()
-    run(
-      `INSERT OR IGNORE INTO conversations (id, current_node, created_at, updated_at)
-       VALUES (?, ?, ?, ?)`,
-      conversationId,
-      config.startNode,
-      timestamp,
-      timestamp
-    )
     run('DELETE FROM messages WHERE conversation_id = ?', conversationId)
     run(
       'UPDATE conversations SET current_node = ?, updated_at = ? WHERE id = ?',
